@@ -16,7 +16,7 @@
 - 📦 **多家网盘原生接入** —— 115 / 阿里 / 阿里TV / 百度 / 夸克 / 夸克TV / 123 / 天翼 / 移动 / 光鸭 / OpenList / WebDAV，每家都走官方原生接口，非 WebDAV 套壳。
 - ⚡ **事件驱动、实时增量** —— 基于网盘原生变更日志监听，新增哪个文件就只处理哪个，不做定时全盘扫描，快而省资源、不打扰。
 - 🎬 **STRM 一次生成、全平台通用** —— 内网走本地代理、外网自动 302 直链，换设备/换播放器/内外网切换都无需重新生成，不占服务器带宽、不占本地空间。
-- 🔀 **两套 302 规则** —— 自动 302（零配置，绝大多数人开箱即用）+ 高级手工 302 规则（按账号/目录精细控制），简单和灵活兼顾。
+- 🔀 **两套 302 直链通路** —— Emby 302（`:17860` 入口，Emby 播挂载库自动跳源站）+ WebDAV 302（`strm-dav`，任意播放器播 STRM 外网转直链），两条通路各走各的。
 - 🏷️ **智能命名引擎** —— 不止 TMDB 规范化：跨季集号映射、特典/花絮归位、广告文件清理、自定义映射、AI 辅助识别，专治非标准命名。
 - 🎭 **豆瓣中文元数据 + 评分** —— 可生成带豆瓣评分和中文简介的 NFO，配合配套 Emby 插件在界面直接显示豆瓣评分。
 - 📥 **自动字幕下载** —— 聚合射手 / 字幕库 / ASSRT / OpenSubtitles / SubHD 五大字幕源自动匹配下载。
@@ -41,7 +41,7 @@ MediaForge 主打 **STRM 库模式**：为每个视频生成一个体积极小�
 - 智能命名引擎：TMDB 规范化 + 跨季集号映射 + 特典归位 + 广告清理 + 自定义映射 + AI 辅助
 - 豆瓣中文元数据（评分+简介），配套 Emby 插件显示豆瓣评分
 - 自动字幕下载，聚合五大字幕源
-- STRM 一次生成、全平台通用，两套 302 规则（自动 + 手工）内外网自动切换
+- STRM 一次生成、全平台通用，两套 302 直链通路（Emby 302 + WebDAV 302）内外网自动切换
 - 端到端加密云同步，多设备共享、换设备免重扫码
 - TMDB 直连优选（自动测速 + 反代/代理），绕开网络限制
 - 全平台运行（Windows / macOS / Linux / 安卓 / NAS / Docker）
@@ -74,7 +74,7 @@ Unlike typical "scheduled full-library scan" tools, MediaForge is **event-driven
 - 📦 **Native integration with many drives** — 115 / Aliyun / Aliyun TV / Baidu / Quark / Quark TV / 123 / Tianyi / China Mobile / Guangyapan / OpenList / WebDAV, each via its official native API, not a WebDAV wrapper.
 - ⚡ **Event-driven, real-time incremental** — watches each drive's native change log and processes only the newly added file. No scheduled full-library scans: fast, light on resources, unobtrusive.
 - 🎬 **STRM generated once, universal everywhere** — local proxy on LAN, automatic 302 direct link on WAN; no regeneration when switching device, player, or LAN/WAN. Uses no server bandwidth and almost no local space.
-- 🔀 **Two 302 rule systems** — automatic 302 (zero config, works out of the box for almost everyone) plus advanced manual 302 rules (fine control per account/directory). Simple and flexible at once.
+- 🔀 **Two 302 direct-link paths** — Emby 302 (`:17860` entry, auto source-redirect when Emby plays the mount library) + WebDAV 302 (`strm-dav`, WAN direct-link when any player reads a STRM). Each on its own track.
 - 🏷️ **Smart naming engine** — beyond TMDB normalization: cross-season episode mapping, specials/extras placement, ad-file cleanup, custom mappings, AI-assisted recognition — built for non-standard names.
 - 🎭 **Douban Chinese metadata + ratings** — generate NFO with Douban rating and Chinese plot; with the companion Emby plugin, the Douban rating shows right in the UI.
 - 📥 **Automatic subtitle download** — aggregates five sources (Shooter / Zimuku / ASSRT / OpenSubtitles / SubHD) to match and fetch subtitles.
@@ -99,7 +99,7 @@ MediaForge's main mode is the **STRM Library**: it generates a tiny `.strm` file
 - Smart naming engine: TMDB normalization + cross-season episode mapping + specials placement + ad cleanup + custom mappings + AI assist
 - Douban Chinese metadata (rating + plot); companion Emby plugin shows Douban ratings
 - Automatic subtitle download aggregating five sources
-- STRM generated once, universal across platforms; two 302 rule systems (automatic + manual) with LAN/WAN auto-switching
+- STRM generated once, universal across platforms; two 302 direct-link paths (Emby 302 + WebDAV 302) with LAN/WAN auto-switching
 - End-to-end encrypted sync; multi-device sharing; no re-scan on new devices
 - TMDB direct-connect optimization (auto speed-test + reverse-proxy/proxy) to bypass network limits
 - Runs on every platform (Windows / macOS / Linux / Android / NAS / Docker)

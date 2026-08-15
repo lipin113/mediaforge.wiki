@@ -49,14 +49,33 @@ MediaForge 生成的 STRM **不写死播放地址**。配合内置的 `strm-dav`
 
 同一批 STRM，换设备、换播放器、内外网切换，都**无需重新生成**。任何支持 WebDAV 的播放器（Emby / Jellyfin / Plex / Infuse / VLC 等）连上 `strm-dav` 即可直接播放。
 
-### 🔀 两套 302 规则：简单和灵活兼顾
+### 🔀 两套 302 直链通路：Emby 302 与 WebDAV 302
 
-MediaForge 提供两套 302 直链机制，覆盖不同需求：
+“302 直链”是指播放时不经过 MediaForge 中转流量，而是返回一个 302 跳转，让播放器**直接连网盘源站**拉流。这样服务器只做一次轻量跳转，**不吃带宽、不做中转**，多人同时播也不卡在服务器上。
 
-- **自动 302（推荐，零配置）**：绝大多数人开箱即用，不用手工建任何规则。支持直链的网盘会自动按内外网切换本地代理 / 302 直链，换设备换平台都能播。
-- **高级手工 302 规则**：需要精细控制时，可按账号 / 目录手工建 302 规则、单独测试直链解析。
+MediaForge 针对两种完全不同的播放通路，各提供一套 302 机制。两者互不干扰，可只用一套，也可同时用。
 
-大多数人只用自动模式即可；进阶玩家才需要碰手工规则。
+#### 一、Emby 302（挂载库播放通路，入口端口 `:17860`）
+
+面向**用挂载库刮削入库**的 Emby 用户。Emby 扫的是挂载到本地的真实目录，播放时 MediaForge 在 `:17860` 这个 Emby 反代入口拦截，按 Emby 内部文件路径自动匹配到对应网盘，对支持直链的网盘返回 302 跳源站。
+
+- **怎么用**：Emby 客户端把服务器地址指向 `宿主机IP:17860`（而不是 Emby 原生端口），播放即自动走 302。
+- **怎么配**：在「Emby 自动 302」板块填 4 项即可 —— ① Emby 局域网地址（同机填 `127.0.0.1` 最稳）② Emby API Key ③ Emby 路径到挂载路径的映射 ④ 确认 Emby 用的就是这些挂载目录。
+- **优点**：推荐模式，零手工规则，MediaForge 自动完成路径匹配和直链跳转。
+
+#### 二、WebDAV 302（STRM 播放通路，`strm-dav`）
+
+面向**用 STRM 库**的所有播放器（Emby / Jellyfin / Plex / Infuse / VLC 等）。STRM 文件里写的是 MediaForge 的 STRM 专用 WebDAV 地址（`strm-dav`），播放器读取时由 MediaForge 实时解析：
+
+- **内网播放** → 走本地代理稳定读取，不受网盘直链有效期影响。
+- **外网播放** → 通过 STRM 专用 WebDAV（`7860/strm-dav`，注意不是飞牛系统 5888 那个 WebDAV）实时把地址转换成外网 302 直链，直连源站播放。
+- **迁移友好**：磁盘里的 STRM 固定写内网地址，换 NAS / 换内外网只改配置里的“内网/外网 7860 地址”，**STRM 无需重新生成**。
+
+#### 两套怎么选
+
+- 想让 Emby 像扫本地盘一样刮削挂载库 → 用 **Emby 302**。
+- 想省本地空间、且要全平台播放器通吃、内外网自由切换 → 用 **WebDAV 302 + STRM**。
+- 两套可同时启用，各走各的通路，互不影响。
 
 ### 🏷️ 智能命名引擎：先规范命名、再刮削
 
@@ -164,14 +183,33 @@ The STRM files MediaForge generates **do not hard-code a playback URL**. Togethe
 
 The same STRM files need **no regeneration** when you switch device, player, or between LAN and WAN. Any WebDAV-capable player (Emby / Jellyfin / Plex / Infuse / VLC, etc.) can play them by connecting to `strm-dav`.
 
-### 🔀 Two 302 rule systems: simple and flexible
+### 🔀 Two 302 direct-link paths: Emby 302 and WebDAV 302
 
-MediaForge offers two 302 direct-link mechanisms for different needs:
+A "302 direct link" means that at playback, traffic does not flow through MediaForge; instead a 302 redirect sends the player straight to the cloud drive's source to stream. The server only does one lightweight redirect — **no bandwidth cost, no relaying** — so many simultaneous streams don't bottleneck on the server.
 
-- **Automatic 302 (recommended, zero config)**: works out of the box for almost everyone — no manual rules needed. Drives that support direct links auto-switch between local proxy and 302 based on LAN/WAN, playable across devices and platforms.
-- **Advanced manual 302 rules**: when you need fine control, build 302 rules per account/directory and test link resolution individually.
+MediaForge provides one 302 mechanism for each of two entirely different playback paths. They are independent; use one or both.
 
-Most people only need the automatic mode; only power users touch manual rules.
+#### 1. Emby 302 (mount-library path, entry port `:17860`)
+
+For Emby users who scrape via the **mount library**. Emby scans the real mounted directory; at playback, MediaForge intercepts at the `:17860` Emby reverse-proxy entry, matches the drive by Emby's internal file path, and 302-redirects to the source for drives that support direct links.
+
+- **How to use**: point the Emby client's server address to `HOST_IP:17860` (instead of Emby's native port); playback then uses 302 automatically.
+- **How to configure**: fill 4 fields in the "Emby Auto 302" panel — (1) Emby LAN address (`127.0.0.1` is most stable when co-located) (2) Emby API Key (3) Emby-path-to-mount-path mapping (4) confirm Emby uses those mount dirs.
+- **Upside**: the recommended mode, zero manual rules; MediaForge handles path matching and redirects automatically.
+
+#### 2. WebDAV 302 (STRM path, `strm-dav`)
+
+For all players using the **STRM library** (Emby / Jellyfin / Plex / Infuse / VLC, etc.). The STRM file points to MediaForge's STRM-dedicated WebDAV (`strm-dav`), resolved in real time when a player reads it:
+
+- **LAN playback** → served via local proxy, stable regardless of direct-link expiry.
+- **WAN playback** → the STRM-dedicated WebDAV (`7860/strm-dav`, not the fnOS 5888 WebDAV) rewrites the address to a WAN 302 direct link in real time, streaming straight from the source.
+- **Migration-friendly**: the STRM on disk always stores the LAN address; when changing NAS or LAN/WAN, only edit the "LAN/WAN 7860 address" in settings — **no STRM regeneration**.
+
+#### Which to choose
+
+- Want Emby to scrape the mount library like a local disk → use **Emby 302**.
+- Want to save local space, work across all players, and switch LAN/WAN freely → use **WebDAV 302 + STRM**.
+- Both can run at once, each on its own track, without interfering.
 
 ### 🏷️ Smart naming engine: normalize first, then scrape
 

@@ -40,6 +40,19 @@ MediaForge 深度对接主流网盘，**每家都用官方原生接口**，而�
 - **光鸭**：设备码登录
 - **阿里**：可扫 TV 码
 
+### ⚡ 跨网盘秒传，文件搬家不下载不上传
+
+在不同网盘之间转存文件时，MediaForge 用文件校验值直接在目标网盘"秒传"生成，**无需先下载再上传**，命中即几乎瞬间完成、不占本地流量和空间。
+
+当前已支持的秒传方向：
+
+- **115 ⇄ 阿里云盘**（相互秒传）
+- **百度网盘 → 123云盘 / 光鸭云盘**
+- **天翼云盘 → 123云盘 / 光鸭云盘**
+- **123云盘 → 光鸭云盘**
+
+> 后续将持续支持更多网盘之间的秒传。
+
 ### ⚡ 事件驱动、实时增量
 
 MediaForge 直接对接每个网盘的**原生变更日志**（native change log），网盘里新增、改名、移动了哪个文件，就实时收到那一条事件、只处理那一个文件。
@@ -181,6 +194,19 @@ Each drive offers the most convenient login, without forcing a single path:
 - **Tianyi, China Mobile**: username + password
 - **Guangyapan**: device code
 - **Aliyun**: scan a TV code
+
+### ⚡ Cross-drive instant transfer — move files without download/upload
+
+When transferring files between drives, MediaForge uses the file checksum to "instant-transfer" directly into the target drive, **without downloading then re-uploading** — on a hash hit it completes almost instantly, using no local bandwidth or space.
+
+Currently supported directions:
+
+- **115 ⇄ Aliyun** (mutual)
+- **Baidu → 123 / Guangyapan**
+- **Tianyi → 123 / Guangyapan**
+- **123 → Guangyapan**
+
+> More cross-drive instant-transfer routes are coming.
 
 ### ⚡ Event-driven, real-time incremental
 

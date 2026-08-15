@@ -8,11 +8,11 @@
 
 **MediaForge** 是一套面向家庭影音的全自动媒体整理引擎。它把多个网盘统一接入，网盘里一有新影视落地，就自动按 TMDB 规范重命名、生成全播放器通用的 STRM，让**任意支持 WebDAV 的播放器/媒体服务器**都能直接播放刮削——全程无需你手动扫描或整理。
 
-和常见的"定时全盘扫描"工具不同，MediaForge 是**事件驱动**的：网盘里新增/改动了哪个文件，就只处理哪个，实时、增量、免打扰。
+MediaForge 是**事件驱动**的：网盘里新增/改动了哪个文件，就只处理哪个，实时、增量、免打扰，不做定时全盘扫描。
 
 ### 为什么选 MediaForge（核心亮点）
 
-- 🌐 **真正通用，不绑单一平台** —— 生成全播放器通用的 STRM，走标准 WebDAV，**Emby / Jellyfin / Plex / Infuse / VLC 等任意支持 WebDAV 的播放器都能直接用**。同类工具大多只针对 Emby，MediaForge 不挑播放器。
+- 🌐 **真正通用，不绑单一平台** —— 生成全播放器通用的 STRM，走标准 WebDAV，**Emby / Jellyfin / Plex / Infuse / VLC 等任意支持 WebDAV 的播放器都能直接用**，不挑播放器。
 - 📦 **多家网盘原生接入** —— 115 / 阿里 / 阿里TV / 百度 / 夸克 / 夸克TV / 123 / 天翼 / 移动 / 光鸭 / OpenList / WebDAV，每家都走官方原生接口，非 WebDAV 套壳。
 - ⚡ **事件驱动、实时增量** —— 基于网盘原生变更日志监听，新增哪个文件就只处理哪个，不做定时全盘扫描，快而省资源、不打扰。
 - 🎬 **STRM 一次生成、全平台通用** —— 内网走本地代理、外网自动 302 直链，换设备/换播放器/内外网切换都无需重新生成，不占服务器带宽、不占本地空间。
@@ -22,6 +22,7 @@
 - 📥 **自动字幕下载** —— 聚合射手 / 字幕库 / ASSRT / OpenSubtitles / SubHD 五大字幕源自动匹配下载。
 - 🔐 **端到端加密云同步** —— 网盘账号 E2EE 同步多设备，换设备免重扫码，服务器只存密文无法解密。
 - 🌏 **TMDB 直连优选** —— 自动测速优选官方域名 + 反代/代理，绕开网络限制，刮削不卡。
+- 👥 **同厂商多账号，独立不串号** —— 可同时接入同一平台的多个账号（如多个 115），各自独立生成 STRM，播放时凭稳定用户身份精准回到对应账号，绝不串号。
 - 💻 **全平台运行** —— Windows / macOS / Linux / 安卓 / 群晖等 NAS / Docker，一套逻辑到处跑。
 
 详见 [特性详解 Features](Features)。
@@ -66,11 +67,11 @@ MediaForge 主打 **STRM 库模式**：为每个视频生成一个体积极小�
 
 **MediaForge** is a fully automated media-organizing engine for home theaters. It connects multiple cloud drives into one place; the moment new video content lands in a drive, it is automatically renamed to a TMDB-compliant name and turned into universal STRM files that **any WebDAV-capable player or media server** can play and scrape directly — with no manual scanning or tidying on your part.
 
-Unlike typical "scheduled full-library scan" tools, MediaForge is **event-driven**: it processes only the file that was added or changed, in real time and incrementally, without getting in your way.
+MediaForge is **event-driven**: it processes only the file that was added or changed, in real time and incrementally, without getting in your way — no scheduled full-library scans.
 
 ### Why MediaForge (key highlights)
 
-- 🌐 **Truly universal, not tied to one platform** — generates player-agnostic STRM over standard WebDAV, so **Emby / Jellyfin / Plex / Infuse / VLC — any WebDAV-capable player works**. Most similar tools target Emby only; MediaForge is player-agnostic.
+- 🌐 **Truly universal, not tied to one platform** — generates player-agnostic STRM over standard WebDAV, so **Emby / Jellyfin / Plex / Infuse / VLC — any WebDAV-capable player works**.
 - 📦 **Native integration with many drives** — 115 / Aliyun / Aliyun TV / Baidu / Quark / Quark TV / 123 / Tianyi / China Mobile / Guangyapan / OpenList / WebDAV, each via its official native API, not a WebDAV wrapper.
 - ⚡ **Event-driven, real-time incremental** — watches each drive's native change log and processes only the newly added file. No scheduled full-library scans: fast, light on resources, unobtrusive.
 - 🎬 **STRM generated once, universal everywhere** — local proxy on LAN, automatic 302 direct link on WAN; no regeneration when switching device, player, or LAN/WAN. Uses no server bandwidth and almost no local space.
@@ -80,6 +81,7 @@ Unlike typical "scheduled full-library scan" tools, MediaForge is **event-driven
 - 📥 **Automatic subtitle download** — aggregates five sources (Shooter / Zimuku / ASSRT / OpenSubtitles / SubHD) to match and fetch subtitles.
 - 🔐 **End-to-end encrypted sync** — E2EE sync of drive accounts across devices; no re-scan on new devices; the server stores only ciphertext it cannot decrypt.
 - 🌏 **TMDB direct-connect optimization** — auto speed-test of official domains plus reverse-proxy/proxy to bypass network limits, so scraping isn't blocked.
+- 👥 **Multiple accounts of one provider, no mix-ups** — connect several accounts of the same platform (e.g. multiple 115 accounts); each generates its own STRM, and playback routes precisely to the right account via its stable user identity.
 - 💻 **Runs on every platform** — Windows / macOS / Linux / Android / Synology & other NAS / Docker, one codebase everywhere.
 
 See [Features](Features) for details.

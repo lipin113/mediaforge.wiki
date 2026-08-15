@@ -8,12 +8,20 @@
 
 ### 🌐 真正通用，不绑单一平台
 
-这是 MediaForge 和大多数同类工具最不一样的地方：**绝大多数同类软件只针对 Emby**，而 MediaForge 是真正通用的。
+MediaForge 生成的媒体库是**真正通用**的，不绑定任何单一播放平台。
 
 - 生成的 STRM 是**全播放器通用**格式，通过内置的 `strm-dav`（标准 WebDAV）对外提供。
 - 任何支持 WebDAV 的播放器 / 媒体服务器都能直接接：**Emby / Jellyfin / Plex / Infuse / VLC** 以及各类客户端。
 - 不锁定单一生态：你今天用 Emby，明天换 Jellyfin 或 Plex，同一批 STRM 不用重做。
 - Emby 只是 MediaForge 支持的其中一个客户端，不是唯一选项。
+
+### 👥 同厂商多账号，独立入库、精准不串号
+
+你可以同时接入**同一网盘平台的多个账号**（比如两个甚至多个 115 网盘账号），每个账号的影片都会**独立生成各自的 STRM 文件**。
+
+- **精准路由不串号**：播放时 MediaForge 通过网盘方分配的**稳定用户身份**精确识别每个 STRM 属于哪个账号，直连回对应账号取流，绝不会出现"点开 A 账号的片子却去请求 B 账号"。匹配不到宁可失败也不乱切账号。
+- **重登自愈**：某个账号重新登录、换设备或重新扫码接入后，只要还是同一个真实网盘账号，原有 STRM 依然有效，**无需重新生成**。
+- 💡 小提示：给多个同类账号分别设置**不同的别名**，生成的 STRM 目录会清晰区分、互不覆盖。
 
 ### 📦 多家网盘原生接入，全部走官方原生接口
 
@@ -142,12 +150,20 @@ This page explains what sets MediaForge apart.
 
 ### 🌐 Truly universal, not tied to one platform
 
-This is where MediaForge differs most from similar tools: **most of them target Emby only**, while MediaForge is genuinely universal.
+The media library MediaForge produces is **genuinely universal** and not tied to any single playback platform.
 
 - The generated STRM is a **player-agnostic** format, served via the built-in `strm-dav` (standard WebDAV).
 - Any WebDAV-capable player / media server can connect directly: **Emby / Jellyfin / Plex / Infuse / VLC** and various clients.
 - No single-ecosystem lock-in: use Emby today, switch to Jellyfin or Plex tomorrow — the same STRM files need no rework.
 - Emby is just one of the clients MediaForge supports, not the only option.
+
+### 👥 Multiple accounts of the same provider — independent, no mix-ups
+
+You can connect **multiple accounts of the same cloud platform** (e.g. two or more 115 accounts), and each account's media gets its **own STRM files** generated independently.
+
+- **Precise routing, no mix-ups**: at playback, MediaForge identifies which account each STRM belongs to via the **stable user identity** assigned by the cloud provider, and streams straight from the correct account. It never plays "account A's file but requests account B". If it can't match, it fails rather than silently switching accounts.
+- **Self-healing on re-login**: after an account re-logs in, switches device, or re-scans a QR, existing STRM files stay valid as long as it's the same real cloud account — **no regeneration needed**.
+- 💡 Tip: give each same-provider account a **distinct alias** so the generated STRM directories stay cleanly separated and never overwrite each other.
 
 ### 📦 Native integration with many cloud drives, all via official APIs
 

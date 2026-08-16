@@ -27,9 +27,19 @@
 
 ### 捐赠支持
 
-MediaForge 由个人开发者利用业余时间持续开发与维护。如果它对你有帮助，欢迎通过下方收款码**捐赠支持**，你的支持是项目持续更新的动力。捐赠完全自愿，量力而行。支持**支付宝**与**微信支付**：
+MediaForge 由个人开发者利用业余时间持续开发与维护。如果它对你有帮助，欢迎**捐赠支持**，你的支持是项目持续更新的动力。
 
-<img src="donate-alipay.png" alt="支付宝" width="240"> <img src="donate-wechat.png" alt="微信支付" width="240">
+**支持档位**
+
+- **年度支持 ¥88 / 年**
+- 🐦 **终身·早鸟 ¥199**：限前 **500 位**，先到先得
+- **终身·常规 ¥288**：早鸟名额满后恢复
+
+> 终身档一次即可，后续持续更新无需再付；年度档每年续。名额有限，早鸟从速。
+
+支持**支付宝**与**微信支付**：
+
+<img src="donate-alipay.jpg" alt="支付宝" width="240"> <img src="donate-wechat.png" alt="微信支付" width="240">
 
 > ⚠️ **重要：捐赠时请务必在付款备注里写上你的邮箱账号**（即你登录 MediaForge 用的邮箱），否则无法为你开通对应账号。也可以在捐赠前先通过上方联系方式联系作者。
 
@@ -60,9 +70,19 @@ For questions, suggestions, or help, reach out via the following.
 
 ### Support via donation
 
-MediaForge is developed and maintained by an individual developer in their spare time. If it helps you, you are warmly welcome to **support the project with a donation** via the codes below — your support keeps the project going. Donations are entirely voluntary. **Alipay** and **WeChat Pay** are supported:
+MediaForge is developed and maintained by an individual developer in their spare time. If it helps you, you are warmly welcome to **support the project with a donation** — your support keeps the project going.
 
-<img src="donate-alipay.png" alt="Alipay" width="240"> <img src="donate-wechat.png" alt="WeChat Pay" width="240">
+**Support tiers**
+
+- **Yearly support ¥88 / year**
+- 🐦 **Lifetime · Early bird ¥199**: first **500 supporters** only, first come first served
+- **Lifetime · Regular ¥288**: after the early-bird slots are filled
+
+> The lifetime tier is a one-time payment — keep getting updates with no further fees; the yearly tier renews each year. Slots are limited, so the early bird price won't last.
+
+**Alipay** and **WeChat Pay** are supported:
+
+<img src="donate-alipay.jpg" alt="Alipay" width="240"> <img src="donate-wechat.png" alt="WeChat Pay" width="240">
 
 > ⚠️ **Important: when donating, please add your email account (the one you use to log in to MediaForge) in the payment note** — otherwise the corresponding account cannot be activated for you. You may also contact the author first via the methods above.
 

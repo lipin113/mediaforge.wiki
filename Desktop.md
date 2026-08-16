@@ -32,6 +32,10 @@ MediaForge 提供 Windows 桌面版，下载即用：在电脑上运行 MediaFor
 
 或让媒体服务器（Emby 等）扫描 MediaForge 生成的 STRM 目录入库。
 
+### 外网也能看（免 NAS 免云服务器）
+
+和[安卓端](Android)一样，PC 也能当**内外网通吃的影音服务器**：把本机局域网地址（`本机IP:7860`）通过内网穿透（如 **ddnsto** 等）映射到公网，在外网时 MediaForge 的 WebDAV 会自动转成 **302 直链**，让播放器**直接连网盘源站拉流**，不吃你家里的上行带宽。一台旧电脑就能顶一台影音服务器，不用买 NAS、不用租云服务器。
+
 ### 4. 其余配置
 
 添加网盘、自动重命名、STRM 库、NFO/豆瓣、字幕、云同步等所有功能配置，与 NAS / Docker 版**完全一致**，详见各配置文档：
@@ -69,6 +73,10 @@ Any WebDAV-capable player (Emby / Jellyfin / Plex / Infuse / VLC, etc.) connects
 - **`http://YOUR_PC_LAN_IP:7860/strm-dav`** — the STRM library
 
 Or have a media server (Emby, etc.) scan the STRM directory MediaForge generates.
+
+### Watch from outside too (no NAS, no cloud server)
+
+Like the [Android](Android) build, a PC can be a **LAN + WAN media server**: map its LAN address (`PC_LAN_IP:7860`) to a public one via a tunnel (e.g. **ddnsto**). When you're away, MediaForge's WebDAV auto-rewrites to **302 direct links**, so players **stream straight from the cloud source**, using none of your home upload bandwidth. One old PC replaces a media server — no NAS, no rented cloud server.
 
 ### 4. Everything else
 

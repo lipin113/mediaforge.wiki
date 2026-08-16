@@ -6,6 +6,11 @@
 - [安装部署 / Installation](Installation)
 - [快速上手 / Quick Start](Quick-Start)
 
+**各平台 / Platforms**
+- [PC 桌面端 / Desktop](Desktop)
+- [安卓 / Android](Android)
+- [iOS](iOS)
+
 **配置指南 / Configuration**
 - [登录与激活 / Login & Activation](Login-and-Activation)
 - [添加网盘账号 / Add Cloud Drives](Add-Cloud-Drives)

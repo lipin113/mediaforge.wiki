@@ -1,0 +1,318 @@
+# Docker / Linux 部署教程 / Docker & Linux Guide
+
+> 中文在前，English below. 适用于 Linux 服务器、群晖/威联通等各类 NAS、以及任何装了 Docker 的环境。
+
+---
+
+## 中文
+
+MediaForge 以 Docker 镜像发布，已托管在**阿里云镜像仓库（公开，无需登录即可拉取）**。你**不需要下载源码、不需要本地构建**，拉取镜像直接运行即可。
+
+> **镜像地址**
+> ```
+> crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+> ```
+> 支持 **amd64（x86_64）和 arm64（如群晖 ARM、树莓派、部分 NAS）双架构**，`docker pull` 会自动匹配你的 CPU 架构。
+
+### 0. 前提
+
+- 一台装了 Docker 的机器（Linux / 群晖 / 威联通 / 任意支持 Docker 的 NAS）。
+- Docker 版本建议 20.10 以上（支持 `docker compose` 子命令）。
+- 挂载网盘需要 **FUSE**（绝大多数 Linux/NAS 自带；群晖需确认已支持 `/dev/fuse`）。
+
+### 1. 拉取镜像
+
+```bash
+docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+```
+
+拉取后可以 `docker images` 确认镜像已就位。
+
+### 2. 准备两个宿主机目录
+
+在宿主机上创建两个目录：
+
+- **媒体挂载根目录**：网盘挂载到本地后，真实媒体文件显示在这里。例如 `/volume1/docker/media`
+- **STRM/NFO 输出目录**：生成的 `.strm` 和 `.nfo` 文件保存在这里。例如 `/volume1/docker/strm`
+
+```bash
+mkdir -p /volume1/docker/media /volume1/docker/strm /volume1/docker/mediaforge-data
+```
+
+> 路径按你自己的实际情况改。第三个 `mediaforge-data` 是程序运行数据目录（保存配置、缓存、加密后的账号凭证等）。
+
+### 3. 方式一：一行命令运行（docker run，最简单）
+
+适合快速起一个实例。把下面的**路径和三个密钥**换成你自己的：
+
+```bash
+docker run -d --name mediaforge \
+  --network host --privileged --init \
+  --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
+  --security-opt apparmor:unconfined \
+  --restart unless-stopped \
+  -e FSM_MASTER_KEY=你的主密钥 \
+  -e FSM_SESSION_SECRET=你的会话密钥 \
+  -e FSM_PROXY_TOKEN=你的播放token \
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/volume1/docker/media \
+  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -v /volume1/docker/mediaforge-data:/app/data \
+  -v /volume1/docker/media:/mnt/media:rshared \
+  -v /volume1/docker/strm:/strm \
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+```
+
+启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
+
+> ⚠️ 一行 `docker run` **不包含 Compose 里的挂载传播预处理**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount`，或删挂载后目录变空——这种情况请改用下方的 Compose 方式，或先在宿主机手动执行 `mount --make-rshared /volume1/docker/media`。
+
+> **三个密钥怎么填**：`FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` 各自随便写一串复杂的字母数字组合（越长越好），**第一次设定后不要再改**（改了会导致已保存的账号凭证无法解密）。请自己离线记好这三个值。
+
+### 4. 方式二：Docker Compose（推荐，挂载功能最完整）
+
+`docker run` 方式不包含**挂载传播预处理**，某些 NAS 上删除网盘挂载后目录会变空，或报 `not a shared mount`。如果你要用挂载功能，**推荐用 Compose**，它会自动处理挂载传播。
+
+新建一个目录，在里面建两个文件：
+
+**`.env`**（填你自己的值）：
+
+```bash
+FSM_IMAGE_NAME=crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+FSM_CONTAINER_NAME=mediaforge
+
+FSM_MASTER_KEY=自己随便写一串复杂密钥
+FSM_SESSION_SECRET=自己随便写一串复杂密钥
+FSM_PROXY_TOKEN=自己随便写一串复杂token
+
+FSM_MEDIA_HOST_PATH=/volume1/docker/media
+FSM_STRM_HOST_PATH=/volume1/docker/strm
+FSM_DATA_HOST_PATH=/volume1/docker/mediaforge-data
+```
+
+**`docker-compose.yml`**（纯拉镜像版，无需源码）：
+
+```yaml
+services:
+  mediaforge-prepare:
+    image: ${FSM_IMAGE_NAME}
+    container_name: ${FSM_CONTAINER_NAME:-mediaforge}-prepare
+    privileged: true
+    pid: host
+    entrypoint: ["/bin/sh", "-lc"]
+    command:
+      - |
+        set -eu
+        for t in "${FSM_MEDIA_HOST_PATH:?}" "${FSM_STRM_HOST_PATH:?}"; do
+          nsenter -t 1 -m -- sh -lc '
+            set -eu
+            mkdir -p "$1"
+            grep -F " $1 " /proc/self/mountinfo >/dev/null 2>&1 || mount --bind "$1" "$1"
+            mount --make-rshared "$1"
+          ' sh "$t"
+        done
+    restart: "no"
+
+  mediaforge:
+    image: ${FSM_IMAGE_NAME}
+    container_name: ${FSM_CONTAINER_NAME:-mediaforge}
+    depends_on:
+      mediaforge-prepare:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    cap_add:
+      - SYS_ADMIN
+    devices:
+      - /dev/fuse:/dev/fuse
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      FSM_MASTER_KEY: ${FSM_MASTER_KEY:?}
+      FSM_SESSION_SECRET: ${FSM_SESSION_SECRET:?}
+      FSM_PROXY_TOKEN: ${FSM_PROXY_TOKEN:?}
+      FSM_HTTP_LISTEN: ":7860"
+      FSM_PROXY_LISTEN: ":17860"
+      FSM_DATA_ROOT: /app/data
+      FSM_MOUNT_CACHE_DIR: /app/data/cache
+      FSM_MOUNT_HOST_PATH_PREFIX: ${FSM_MEDIA_HOST_PATH:?}
+      FSM_MOUNT_RUNTIME_PATH_PREFIX: /mnt/media
+      FSM_DOCKER_HAIRPIN_FIX_ENABLED: "true"
+    volumes:
+      - ${FSM_DATA_HOST_PATH:-./data}:/app/data
+      - type: bind
+        source: ${FSM_MEDIA_HOST_PATH:?}
+        target: /mnt/media
+        bind:
+          propagation: rshared
+      - type: bind
+        source: ${FSM_STRM_HOST_PATH:?}
+        target: /strm
+```
+
+然后启动：
+
+```bash
+docker compose up -d
+```
+
+> 旧版 Docker 用 `docker-compose up -d`。更新镜像：`docker compose pull && docker compose up -d`。
+
+### 5. 访问
+
+- **Web 管理界面**：`http://宿主机IP:7860`
+- **播放网关健康检查**：`http://宿主机IP:17860/health`
+
+第一次打开是登录/注册界面。注册账号、联系作者开通授权后即可使用（授权说明见 [登录与激活](Login-and-Activation) 和 [联系与支持](Support)）。
+
+> **在 Web 界面里填路径时用的是容器内路径**：媒体填 `/mnt/media`，STRM/NFO 填 `/strm`（不是宿主机路径）。
+
+### 6. 关于 FUSE 挂载
+
+挂载网盘需要 FUSE。上面的 compose 已内置 `privileged`、`/dev/fuse`、`rshared` 挂载传播。
+
+如果某些 NAS 报 `not a shared mount`，说明该宿主机目录不支持挂载传播——把 `FSM_MEDIA_HOST_PATH` 换到支持传播的目录，或在宿主机上手动执行 `mount --make-rshared /你的媒体目录`。
+
+### 7. 如果 Emby / Jellyfin / Plex 也在 Docker 里
+
+媒体服务器容器要读取 MediaForge 挂载到宿主机的真实媒体目录时，媒体服务器那个容器的媒体卷必须开启传播：
+
+```yaml
+volumes:
+  - /你的宿主机媒体挂载目录:/media:rslave
+```
+
+否则删除某个网盘挂载再重挂后，宿主机能看到内容，但媒体服务器容器里会变成空目录。
+
+### 8. 常用运维命令
+
+```bash
+docker logs -f mediaforge          # 看运行日志
+docker restart mediaforge          # 重启
+docker compose pull && docker compose up -d   # 更新到最新镜像
+docker stop mediaforge && docker rm mediaforge # 停止并删除容器（数据在宿主机目录里，不会丢）
+```
+
+---
+
+## English
+
+MediaForge ships as a Docker image, hosted on **Alibaba Cloud Container Registry (public — no login needed to pull)**. You **don't need the source code and don't need to build locally** — just pull the image and run.
+
+> **Image address**
+> ```
+> crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+> ```
+> **Multi-arch: amd64 (x86_64) and arm64** (e.g. ARM Synology, Raspberry Pi, some NAS). `docker pull` auto-selects your CPU architecture.
+
+### 0. Prerequisites
+
+- A machine with Docker (Linux / Synology / QNAP / any Docker-capable NAS).
+- Docker 20.10+ recommended (supports the `docker compose` subcommand).
+- Mounting cloud drives needs **FUSE** (built into most Linux/NAS; on Synology confirm `/dev/fuse` is available).
+
+### 1. Pull the image
+
+```bash
+docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+```
+
+### 2. Prepare two host directories
+
+- **Media mount root** — where mounted cloud files appear, e.g. `/volume1/docker/media`
+- **STRM/NFO output** — where `.strm` and `.nfo` files are written, e.g. `/volume1/docker/strm`
+
+```bash
+mkdir -p /volume1/docker/media /volume1/docker/strm /volume1/docker/mediaforge-data
+```
+
+> The third dir holds runtime data (config, cache, encrypted account credentials).
+
+### 3. Option A: one-line run (docker run, simplest)
+
+Replace the paths and the three secrets with your own:
+
+```bash
+docker run -d --name mediaforge \
+  --network host --privileged --init \
+  --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
+  --security-opt apparmor:unconfined \
+  --restart unless-stopped \
+  -e FSM_MASTER_KEY=your-master-key \
+  -e FSM_SESSION_SECRET=your-session-secret \
+  -e FSM_PROXY_TOKEN=your-playback-token \
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/volume1/docker/media \
+  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -v /volume1/docker/mediaforge-data:/app/data \
+  -v /volume1/docker/media:/mnt/media:rshared \
+  -v /volume1/docker/strm:/strm \
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+```
+
+> **The three secrets**: set `FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` each to a long random alphanumeric string, and **do not change them after the first run** (changing them makes saved credentials undecryptable). Keep them safe offline.
+
+> ⚠️ One-line `docker run` **does not** include the mount-propagation preprocessing that Compose does. If your host dir isn't a shared mount, mounting may fail with `not a shared mount`, or a dir may go empty after remount — use Compose below, or first run `mount --make-rshared /volume1/docker/media` on the host.
+
+### 4. Option B: Docker Compose (recommended, full mount support)
+
+Create a directory with two files:
+
+**`.env`**:
+
+```bash
+FSM_IMAGE_NAME=crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
+FSM_CONTAINER_NAME=mediaforge
+
+FSM_MASTER_KEY=your-own-master-key
+FSM_SESSION_SECRET=your-own-session-secret
+FSM_PROXY_TOKEN=your-own-playback-token
+
+FSM_MEDIA_HOST_PATH=/volume1/docker/media
+FSM_STRM_HOST_PATH=/volume1/docker/strm
+FSM_DATA_HOST_PATH=/volume1/docker/mediaforge-data
+```
+
+**`docker-compose.yml`** (pull-only, no source needed) — same file as the Chinese section above; copy it verbatim.
+
+Then:
+
+```bash
+docker compose up -d
+```
+
+> Legacy Docker: `docker-compose up -d`. Update: `docker compose pull && docker compose up -d`.
+
+### 5. Access
+
+- **Web admin UI**: `http://HOST_IP:7860`
+- **Playback gateway health check**: `http://HOST_IP:17860/health`
+
+First launch shows the login/register screen. Register, then contact the author to activate (see [Login & Activation](Login-and-Activation) and [Contact & Support](Support)).
+
+> **In the Web UI, enter container paths**: media `/mnt/media`, STRM/NFO `/strm` (not host paths).
+
+### 6. About FUSE mounting
+
+The compose above already includes `privileged`, `/dev/fuse`, and `rshared` propagation. If a NAS reports `not a shared mount`, move `FSM_MEDIA_HOST_PATH` to a directory that supports propagation, or run `mount --make-rshared /your/media/dir` on the host.
+
+### 7. If Emby / Jellyfin / Plex also run in Docker
+
+The media-server container's media volume must enable propagation:
+
+```yaml
+volumes:
+  - /your/host/media/dir:/media:rslave
+```
+
+Otherwise, after removing and re-adding a drive mount, the host sees content but the media-server container shows an empty directory.
+
+### 8. Handy ops commands
+
+```bash
+docker logs -f mediaforge
+docker restart mediaforge
+docker compose pull && docker compose up -d
+docker stop mediaforge && docker rm mediaforge   # data stays in host dirs
+```
+

@@ -13,11 +13,10 @@ MediaForge 通过 Docker 部署，支持 Linux / 群晖等各类 NAS / Docker。
 镜像托管在阿里云镜像仓库（ACR），拉取命令：
 
 ```bash
-# 📌 镜像地址待补充（形如 registry.cn-xxx.aliyuncs.com/命名空间/fsmount:latest）
-docker pull <镜像地址>
+docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-> 📌 正式镜像地址上传 ACR 后补充。下方 `.env` 与 compose 里 `FSM_IMAGE_NAME` 填这个地址即可直接拉取运行，无需本地源码构建。
+> 支持 amd64 / arm64 双架构，`docker pull` 自动匹配。下方 `.env` 与 compose 里 `FSM_IMAGE_NAME` 填这个地址即可直接拉取运行，无需本地源码构建。**完整的 Docker/Linux 图文教程见 [Docker / Linux 部署教程](Docker-and-Linux)。**
 
 ### 1. 准备两个目录
 
@@ -60,10 +59,9 @@ docker compose up -d
 
 ### 一行命令运行（docker run）
 
-如果只想快速起一个实例，也可以用一行命令（把 `<镜像地址>` 和路径换成你的）：
+如果只想快速起一个实例，也可以用一行命令（把下面的路径和三个密钥换成你的）：
 
 ```bash
-# 📌 镜像地址待补充
 docker run -d --name fsmount \
   --network host --privileged --init \
   --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
@@ -77,7 +75,7 @@ docker run -d --name fsmount \
   -v /你的数据目录:/app/data \
   -v /你的宿主机媒体目录:/mnt/media:rshared \
   -v /你的宿主机strm目录:/strm \
-  <镜像地址>
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
 > ⚠️ 一行 `docker run` **不包含 compose 里的挂载传播预处理步骤**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount` 或删挂载后目录变空——这种情况请改用上面的 Compose 方式，或先在宿主机手动 `mount --make-rshared /你的媒体目录`。
@@ -115,11 +113,10 @@ MediaForge runs on Docker — Linux / Synology & other NAS / Docker. You only ed
 The image is hosted on Alibaba Cloud Container Registry (ACR):
 
 ```bash
-# 📌 Image address to be added (e.g. registry.cn-xxx.aliyuncs.com/namespace/fsmount:latest)
-docker pull <image-address>
+docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-> 📌 The final image address will be added after upload to ACR. Set `FSM_IMAGE_NAME` in `.env` / compose to this address to pull and run directly, without building from source.
+> Multi-arch (amd64 / arm64), auto-selected by `docker pull`. Set `FSM_IMAGE_NAME` in `.env` / compose to this address to pull and run directly, without building from source. **Full Docker/Linux walkthrough: [Docker & Linux Guide](Docker-and-Linux).**
 
 ### 1. Prepare two directories
 
@@ -162,10 +159,9 @@ docker compose up -d
 
 ### One-line run (docker run)
 
-For a quick single instance, you can also use one command (replace `<image-address>` and paths):
+For a quick single instance, you can also use one command (replace the paths and three secrets with your own):
 
 ```bash
-# 📌 image address to be added
 docker run -d --name fsmount \
   --network host --privileged --init \
   --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
@@ -179,7 +175,7 @@ docker run -d --name fsmount \
   -v /your/data/dir:/app/data \
   -v /your/host/media/dir:/mnt/media:rshared \
   -v /your/host/strm/dir:/strm \
-  <image-address>
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
 > ⚠️ The one-line `docker run` **does not include the mount-propagation preprocessing** that compose does. If your host directory is not a shared mount by default, mounting may fail with `not a shared mount`, or a directory may go empty after remounting — in that case use the Compose method above, or first run `mount --make-rshared /your/media/dir` on the host.

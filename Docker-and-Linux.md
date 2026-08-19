@@ -59,12 +59,20 @@ docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore
 mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 ```
 
-### 3. 方式一：一行命令运行（docker run，最简单）
+### 3. 方式一：一行命令运行（docker run）
 
-适合快速起一个实例。把下面的**路径和三个密钥**换成你自己的：
+适合快速起一个实例。**把下面的路径和三个密钥换成你自己的**，然后整段复制粘贴执行（用 root 或 sudo 运行）。
+
+> 命令分两半：前半段自动把媒体/STRM 目录准备成可传播挂载点（bind + make-rshared，解决 `not a shared mount`），`&&` 后半段才起容器。**一次粘贴即可，不用分步。**
 
 ```bash
-docker run -d --name mediaforge \
+sudo sh -c '
+for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; do mkdir -p "$d"; done
+for d in /opt/mediaforge/media /opt/mediaforge/strm; do
+  grep -q " $d " /proc/self/mountinfo || mount --bind "$d" "$d"
+  mount --make-rshared "$d"
+done
+' && sudo docker run -d --name mediaforge \
   --network host --privileged --init \
   --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
   --security-opt apparmor:unconfined \
@@ -80,11 +88,13 @@ docker run -d --name mediaforge \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-启动后访问 `http://宿主机IP:7860` 就能看到登录界面。（群晖等把 `/opt/mediaforge/...` 换成你上面表格里的实际路径。）
+启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
 
-> ⚠️ 一行 `docker run` **不包含 Compose 里的挂载传播预处理**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount`，或删挂载后目录变空——这种情况请改用下方的 Compose 方式，或先在宿主机手动执行 `mount --make-rshared /opt/mediaforge/media`（路径换成你自己的）。
-
-> **三个密钥怎么填**：`FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` 各自随便写一串复杂的字母数字组合（越长越好），**第一次设定后不要再改**（改了会导致已保存的账号凭证无法解密）。请自己离线记好这三个值。
+> **路径**：普通 Linux 直接用上面的 `/opt/mediaforge/...`；群晖等把这 5 处路径换成你上面表格里的实际路径（如 `/volume1/docker/mediaforge/...`），前半段和 `docker run` 里的路径要一致。
+>
+> **三个密钥**：`FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` 各写一串复杂的字母数字（越长越好），**第一次设定后不要再改**（改了会导致已保存的账号凭证无法解密）。请自己离线记好。
+>
+> **权限**：`mount` 需要 root，所以命令用了 `sudo`（群晖/NAS 管理员账号默认可用）。如果你已经是 root，可把 `sudo` 去掉。
 
 ### 4. 方式二：Docker Compose（推荐，挂载功能最完整）
 
@@ -277,12 +287,20 @@ Examples use plain-Linux `/opt/mediaforge/...`. **Just replace the paths with re
 mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 ```
 
-### 3. Option A: one-line run (docker run, simplest)
+### 3. Option A: one-line run (docker run)
 
-Replace the paths and the three secrets with your own:
+**Replace the paths and three secrets with your own**, then copy-paste the whole block (run as root or with sudo).
+
+> The command has two halves: the first prepares the media/STRM dirs as shared mount points (bind + make-rshared, fixing `not a shared mount`); after `&&` it starts the container. **One paste, no separate steps.**
 
 ```bash
-docker run -d --name mediaforge \
+sudo sh -c '
+for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; do mkdir -p "$d"; done
+for d in /opt/mediaforge/media /opt/mediaforge/strm; do
+  grep -q " $d " /proc/self/mountinfo || mount --bind "$d" "$d"
+  mount --make-rshared "$d"
+done
+' && sudo docker run -d --name mediaforge \
   --network host --privileged --init \
   --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
   --security-opt apparmor:unconfined \
@@ -298,11 +316,13 @@ docker run -d --name mediaforge \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-> On Synology/QNAP etc., replace `/opt/mediaforge/...` with your real paths from the table above.
+Then open `http://HOST_IP:7860`.
 
+> **Paths**: plain Linux can use `/opt/mediaforge/...` as-is; on Synology/QNAP replace all 5 occurrences with your real paths (e.g. `/volume1/docker/mediaforge/...`) — the prep half and the `docker run` half must use the same paths.
+>
 > **The three secrets**: set `FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` each to a long random alphanumeric string, and **do not change them after the first run** (changing them makes saved credentials undecryptable). Keep them safe offline.
-
-> ⚠️ One-line `docker run` **does not** include the mount-propagation preprocessing that Compose does. If your host dir isn't a shared mount, mounting may fail with `not a shared mount`, or a dir may go empty after remount — use Compose below, or first run `mount --make-rshared /opt/mediaforge/media` on the host (use your own path).
+>
+> **Permissions**: `mount` needs root, hence `sudo` (NAS admin accounts have it by default). If you're already root, drop the `sudo`.
 
 ### 4. Option B: Docker Compose (recommended, full mount support)
 

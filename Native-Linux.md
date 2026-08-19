@@ -8,9 +8,31 @@
 
 ## 中文
 
-MediaForge 的原生二进制**就打包在官方镜像里**（`/app/fsdockerd`）。本教程用 `skopeo`（一个轻量工具，**不需要 Docker 守护进程**）从阿里云镜像仓库把二进制取出来，直接在系统上跑。
+MediaForge 的原生二进制**就打包在官方镜像里**（`/app/fsdockerd`）。**不需要 Docker**，直接在系统上跑。二进制是**静态编译**的（不依赖系统库版本），任何 x86_64 / arm64 的 Linux 都能跑。
 
-> 全程不装 Docker。二进制是**静态编译**的（不依赖系统库版本），任何 x86_64 / arm64 的 Linux 都能跑。
+## 🚀 一条命令安装（推荐，全自动）
+
+用 **root**（或 sudo）在你的 Linux 服务器上执行**这一条命令**，全自动完成：装依赖 → 从镜像取二进制 → 生成密钥 → 建服务 → 启动 + 开机自启：
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-native.sh | sudo bash
+```
+
+跑完会打印出访问地址（`http://你的服务器IP:7860`），打开就能用。
+
+- **架构自动识别**（x86_64 / arm64），**密钥自动生成并保存**在 `/opt/mediaforge/mediaforge.env`（请备份此文件）。
+- **升级/重装**：再跑一次同一条命令即可——会拉取最新二进制并**复用原密钥**（不会导致已保存账号失效）。
+- 装完的常用命令：`systemctl restart mediaforge`（重启）、`journalctl -u mediaforge -f`（看日志）、`systemctl stop mediaforge`（停止）。
+- 若 `cdn.jsdelivr.net` 拉不动，把命令里的地址换成 `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/install-native.sh`。
+
+> 挂载网盘功能依赖 `fuse3` 和 `rclone`，脚本已自动安装。只用 STRM 不用挂载则无所谓。
+
+---
+
+<details>
+<summary><b>手动分步安装（想了解每一步、或脚本跑不通时用，点击展开）</b></summary>
+
+下面是脚本内部做的事，手动一步步执行也一样。用 `skopeo`（轻量工具，**不需要 Docker 守护进程**）从阿里云镜像仓库把二进制取出来。
 
 ### 0. 前提
 
@@ -175,11 +197,35 @@ sudo journalctl -u mediaforge -f      # 看实时日志
 
 第一次打开是登录/注册界面。注册后联系作者开通授权即可使用。
 
+</details>
+
 ---
 
 ## English
 
-MediaForge's native binary **is bundled inside the official image** (`/app/fsdockerd`). This guide uses `skopeo` (a lightweight tool that needs **no Docker daemon**) to extract the binary from the Alibaba Cloud registry and run it directly. The binary is **statically compiled** (no system-library version deps) — runs on any x86_64 / arm64 Linux.
+MediaForge's native binary **is bundled inside the official image** (`/app/fsdockerd`). **No Docker needed.** The binary is **statically compiled** — runs on any x86_64 / arm64 Linux.
+
+## 🚀 One-command install (recommended, fully automatic)
+
+Run **this single command** as root (or sudo) — it installs deps, extracts the binary from the image, generates keys, creates the service, and starts it with auto-start on boot:
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-native.sh | sudo bash
+```
+
+It prints the access URL (`http://YOUR_IP:7860`) when done.
+
+- Auto-detects arch (x86_64 / arm64); **keys auto-generated** and saved to `/opt/mediaforge/mediaforge.env` (back this up).
+- **Upgrade/reinstall**: run the same command again — pulls the latest binary and **reuses your existing keys**.
+- Ops: `systemctl restart mediaforge`, `journalctl -u mediaforge -f`, `systemctl stop mediaforge`.
+- If `cdn.jsdelivr.net` is slow, use `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/install-native.sh` instead.
+
+---
+
+<details>
+<summary><b>Manual step-by-step (what the script does; use if the script fails)</b></summary>
+
+Uses `skopeo` (lightweight, **no Docker daemon**) to extract the binary from the registry.
 
 ### 0. Prerequisites
 
@@ -310,3 +356,5 @@ Ops: `systemctl restart|stop mediaforge`, `journalctl -u mediaforge -f`.
 
 - Web UI: `http://SERVER_IP:7860`
 - Playback gateway health: `http://SERVER_IP:17860/health`
+
+</details>

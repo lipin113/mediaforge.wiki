@@ -22,6 +22,10 @@ curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-n
 - **升级/重装**：再跑一次同一条命令即可（拉最新镜像 + 复用原密钥，不会导致已保存账号失效）。
 - 密钥自动生成并存在 `.../mediaforge/mediaforge.env`（**请备份**）。
 - 若 `cdn.jsdelivr.net` 慢，把地址换成 `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/install-nas.sh`。
+- **万一提示"未能自动识别数据卷"**（少数机型/铁威马某些版本路径特殊）：在命令末尾加上你在 File Station 里能看到的 docker 共享文件夹真实路径即可，例如：
+  ```bash
+  curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-nas.sh | sudo bash -s -- /你的共享文件夹/docker
+  ```
 - 怎么进 NAS 的 SSH：群晖在「控制面板 → 终端机和 SNMP → 启用 SSH」，其它 NAS 类似。装完就不用再碰命令行了，全在网页管理。
 
 > 下面是**手动部署**方式（想自己控制路径、或非 NAS 的普通服务器用）。不想装 Docker 的看 [Linux 原生部署](Native-Linux)。

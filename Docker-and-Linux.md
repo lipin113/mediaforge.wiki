@@ -26,7 +26,13 @@ MediaForge 以 Docker 镜像发布，已托管在**阿里云镜像仓库（公�
 docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-拉取后可以 `docker images` 确认镜像已就位。
+拉取后 `docker images` 能看到这个镜像就说明成功了。
+
+> **⚠️ 拉不下来怎么办（最常见问题）**
+> - 这是**公开仓库，不需要 `docker login`**。如果提示 `unauthorized` 或 `pull access denied`，多半是你之前登录过别的私有仓库导致的，先 `docker logout crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com` 再重新 pull。
+> - 如果提示 `no matching manifest for ...`：说明你的架构特殊，本镜像只提供 amd64 和 arm64，其它架构（如 armv7 32位）不支持。
+> - 如果卡住或超时：换个网络重试，或给 Docker 配置镜像加速。**地址一个字都不能错**，尤其 `mediafore`（不是 mediaforge）、`cn-shenzhen`。建议直接复制本页地址。
+> - 群晖用户：在「Container Manager / Docker」套件里，注册表搜索用不了这种自建仓库地址，请用 SSH 登录群晖后用命令行 `docker pull`（见下方群晖专门说明）。
 
 ### 2. 准备两个宿主机目录
 
@@ -72,7 +78,18 @@ docker run -d --name mediaforge \
 
 `docker run` 方式不包含**挂载传播预处理**，某些 NAS 上删除网盘挂载后目录会变空，或报 `not a shared mount`。如果你要用挂载功能，**推荐用 Compose**，它会自动处理挂载传播。
 
-新建一个目录，在里面建两个文件：
+> **✅ 最省事：直接下载现成文件**（无需源码）
+> 我们在主仓库准备了可直接下载的 compose 和 .env 模板：
+> - [`deploy/docker-compose.yml`](https://github.com/lipin113/mediaforge/blob/main/deploy/docker-compose.yml)
+> - [`deploy/.env.example`](https://github.com/lipin113/mediaforge/blob/main/deploy/.env.example)
+>
+> 下载到同一个目录，然后：
+> ```bash
+> cp .env.example .env    # 编辑 .env 填你自己的密钥和路径
+> docker compose up -d
+> ```
+
+或者手动新建一个目录，在里面建两个文件：
 
 **`.env`**（填你自己的值）：
 
@@ -256,7 +273,17 @@ docker run -d --name mediaforge \
 
 ### 4. Option B: Docker Compose (recommended, full mount support)
 
-Create a directory with two files:
+> **✅ Easiest: download ready-made files** (no source needed)
+> - [`deploy/docker-compose.yml`](https://github.com/lipin113/mediaforge/blob/main/deploy/docker-compose.yml)
+> - [`deploy/.env.example`](https://github.com/lipin113/mediaforge/blob/main/deploy/.env.example)
+>
+> Download both into one directory, then:
+> ```bash
+> cp .env.example .env    # edit .env with your secrets and paths
+> docker compose up -d
+> ```
+
+Or manually create a directory with two files:
 
 **`.env`**:
 

@@ -34,18 +34,30 @@ docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore
 > - 如果卡住或超时：换个网络重试，或给 Docker 配置镜像加速。**地址一个字都不能错**，尤其 `mediafore`（不是 mediaforge）、`cn-shenzhen`。建议直接复制本页地址。
 > - 群晖用户：在「Container Manager / Docker」套件里，注册表搜索用不了这种自建仓库地址，请用 SSH 登录群晖后用命令行 `docker pull`（见下方群晖专门说明）。
 
-### 2. 准备两个宿主机目录
+### 2. 准备三个宿主机目录
 
-在宿主机上创建两个目录：
+在宿主机上创建三个目录（**路径你自己定，下面只是示例**）：
 
-- **媒体挂载根目录**：网盘挂载到本地后，真实媒体文件显示在这里。例如 `/volume1/docker/media`
-- **STRM/NFO 输出目录**：生成的 `.strm` 和 `.nfo` 文件保存在这里。例如 `/volume1/docker/strm`
+- **媒体挂载根目录**：网盘挂载到本地后，真实媒体文件显示在这里。
+- **STRM/NFO 输出目录**：生成的 `.strm` 和 `.nfo` 文件保存在这里。
+- **运行数据目录**：保存配置、缓存、加密后的账号凭证等。
+
+> **📌 不同平台路径不一样，按你的系统选**（这是本教程通用的关键，别照抄群晖路径）：
+>
+> | 平台 | 建议路径示例 |
+> |---|---|
+> | **普通 Linux 服务器**（Ubuntu/Debian/CentOS 等） | `/opt/mediaforge/media`、`/opt/mediaforge/strm`、`/opt/mediaforge/data` |
+> | **群晖 Synology** | `/volume1/docker/mediaforge/media` 等（`/volume1` 是群晖的存储卷） |
+> | **威联通 QNAP** | `/share/Container/mediaforge/media` 等 |
+> | **飞牛 / 极空间 / 其它 NAS** | 各家共享文件夹的实际路径，例如 `/vol1/...`、`/mnt/...` |
+>
+> 下面的示例统一用普通 Linux 的 `/opt/mediaforge/...`。**你只要把命令里的路径换成你自己系统上真实存在的目录即可**，其它参数都不用改。
+
+以普通 Linux 为例创建目录：
 
 ```bash
-mkdir -p /volume1/docker/media /volume1/docker/strm /volume1/docker/mediaforge-data
+mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 ```
-
-> 路径按你自己的实际情况改。第三个 `mediaforge-data` 是程序运行数据目录（保存配置、缓存、加密后的账号凭证等）。
 
 ### 3. 方式一：一行命令运行（docker run，最简单）
 
@@ -60,17 +72,17 @@ docker run -d --name mediaforge \
   -e FSM_MASTER_KEY=你的主密钥 \
   -e FSM_SESSION_SECRET=你的会话密钥 \
   -e FSM_PROXY_TOKEN=你的播放token \
-  -e FSM_MOUNT_HOST_PATH_PREFIX=/volume1/docker/media \
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
-  -v /volume1/docker/mediaforge-data:/app/data \
-  -v /volume1/docker/media:/mnt/media:rshared \
-  -v /volume1/docker/strm:/strm \
+  -v /opt/mediaforge/data:/app/data \
+  -v /opt/mediaforge/media:/mnt/media:rshared \
+  -v /opt/mediaforge/strm:/strm \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
-启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
+启动后访问 `http://宿主机IP:7860` 就能看到登录界面。（群晖等把 `/opt/mediaforge/...` 换成你上面表格里的实际路径。）
 
-> ⚠️ 一行 `docker run` **不包含 Compose 里的挂载传播预处理**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount`，或删挂载后目录变空——这种情况请改用下方的 Compose 方式，或先在宿主机手动执行 `mount --make-rshared /volume1/docker/media`。
+> ⚠️ 一行 `docker run` **不包含 Compose 里的挂载传播预处理**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount`，或删挂载后目录变空——这种情况请改用下方的 Compose 方式，或先在宿主机手动执行 `mount --make-rshared /opt/mediaforge/media`（路径换成你自己的）。
 
 > **三个密钥怎么填**：`FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` 各自随便写一串复杂的字母数字组合（越长越好），**第一次设定后不要再改**（改了会导致已保存的账号凭证无法解密）。请自己离线记好这三个值。
 
@@ -101,10 +113,12 @@ FSM_MASTER_KEY=自己随便写一串复杂密钥
 FSM_SESSION_SECRET=自己随便写一串复杂密钥
 FSM_PROXY_TOKEN=自己随便写一串复杂token
 
-FSM_MEDIA_HOST_PATH=/volume1/docker/media
-FSM_STRM_HOST_PATH=/volume1/docker/strm
-FSM_DATA_HOST_PATH=/volume1/docker/mediaforge-data
+FSM_MEDIA_HOST_PATH=/opt/mediaforge/media
+FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+FSM_DATA_HOST_PATH=/opt/mediaforge/data
 ```
+
+> 群晖/威联通等把上面三个路径换成你系统里的真实目录（见第 2 步的平台路径表）。
 
 **`docker-compose.yml`**（纯拉镜像版，无需源码）：
 
@@ -237,14 +251,24 @@ docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore
 
 ### 2. Prepare two host directories
 
-- **Media mount root** — where mounted cloud files appear, e.g. `/volume1/docker/media`
-- **STRM/NFO output** — where `.strm` and `.nfo` files are written, e.g. `/volume1/docker/strm`
+Pick paths that exist on **your** system — the examples below are just examples:
+
+| Platform | Example paths |
+|---|---|
+| **Plain Linux server** | `/opt/mediaforge/media`, `/opt/mediaforge/strm`, `/opt/mediaforge/data` |
+| **Synology** | `/volume1/docker/mediaforge/...` (`/volume1` is Synology's volume) |
+| **QNAP** | `/share/Container/mediaforge/...` |
+| **Other NAS** | your share's real path, e.g. `/vol1/...`, `/mnt/...` |
+
+- **Media mount root** — where mounted cloud files appear.
+- **STRM/NFO output** — where `.strm` and `.nfo` files are written.
+- **Runtime data** — config, cache, encrypted account credentials.
+
+Examples use plain-Linux `/opt/mediaforge/...`. **Just replace the paths with real directories on your system**; leave everything else unchanged.
 
 ```bash
-mkdir -p /volume1/docker/media /volume1/docker/strm /volume1/docker/mediaforge-data
+mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 ```
-
-> The third dir holds runtime data (config, cache, encrypted account credentials).
 
 ### 3. Option A: one-line run (docker run, simplest)
 
@@ -259,17 +283,19 @@ docker run -d --name mediaforge \
   -e FSM_MASTER_KEY=your-master-key \
   -e FSM_SESSION_SECRET=your-session-secret \
   -e FSM_PROXY_TOKEN=your-playback-token \
-  -e FSM_MOUNT_HOST_PATH_PREFIX=/volume1/docker/media \
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
-  -v /volume1/docker/mediaforge-data:/app/data \
-  -v /volume1/docker/media:/mnt/media:rshared \
-  -v /volume1/docker/strm:/strm \
+  -v /opt/mediaforge/data:/app/data \
+  -v /opt/mediaforge/media:/mnt/media:rshared \
+  -v /opt/mediaforge/strm:/strm \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
+> On Synology/QNAP etc., replace `/opt/mediaforge/...` with your real paths from the table above.
+
 > **The three secrets**: set `FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` each to a long random alphanumeric string, and **do not change them after the first run** (changing them makes saved credentials undecryptable). Keep them safe offline.
 
-> ⚠️ One-line `docker run` **does not** include the mount-propagation preprocessing that Compose does. If your host dir isn't a shared mount, mounting may fail with `not a shared mount`, or a dir may go empty after remount — use Compose below, or first run `mount --make-rshared /volume1/docker/media` on the host.
+> ⚠️ One-line `docker run` **does not** include the mount-propagation preprocessing that Compose does. If your host dir isn't a shared mount, mounting may fail with `not a shared mount`, or a dir may go empty after remount — use Compose below, or first run `mount --make-rshared /opt/mediaforge/media` on the host (use your own path).
 
 ### 4. Option B: Docker Compose (recommended, full mount support)
 
@@ -295,9 +321,9 @@ FSM_MASTER_KEY=your-own-master-key
 FSM_SESSION_SECRET=your-own-session-secret
 FSM_PROXY_TOKEN=your-own-playback-token
 
-FSM_MEDIA_HOST_PATH=/volume1/docker/media
-FSM_STRM_HOST_PATH=/volume1/docker/strm
-FSM_DATA_HOST_PATH=/volume1/docker/mediaforge-data
+FSM_MEDIA_HOST_PATH=/opt/mediaforge/media
+FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+FSM_DATA_HOST_PATH=/opt/mediaforge/data
 ```
 
 **`docker-compose.yml`** (pull-only, no source needed) — same file as the Chinese section above; copy it verbatim.

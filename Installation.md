@@ -22,8 +22,8 @@ docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore
 
 在宿主机创建：
 
-- 媒体挂载根目录，例如 `/volume1/docker/media`
-- STRM/NFO 输出目录，例如 `/volume1/docker/strm`
+- 媒体挂载根目录，例如普通 Linux `/opt/mediaforge/media`、群晖 `/volume1/docker/media`
+- STRM/NFO 输出目录，例如普通 Linux `/opt/mediaforge/strm`、群晖 `/volume1/docker/strm`
 
 ### 2. 配置 .env
 
@@ -122,8 +122,8 @@ docker pull crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore
 
 On the host, create:
 
-- A media mount root, e.g. `/volume1/docker/media`
-- A STRM/NFO output directory, e.g. `/volume1/docker/strm`
+- A media mount root, e.g. plain Linux `/opt/mediaforge/media` or Synology `/volume1/docker/media`
+- A STRM/NFO output directory, e.g. `/opt/mediaforge/strm` or `/volume1/docker/strm`
 
 ### 2. Configure .env
 

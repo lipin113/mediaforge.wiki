@@ -205,6 +205,13 @@ docker compose up -d
 
 如果某些 NAS 报 `not a shared mount`，说明该宿主机目录不支持挂载传播——把 `FSM_MEDIA_HOST_PATH` 换到支持传播的目录，或在宿主机上手动执行 `mount --make-rshared /你的媒体目录`。
 
+> **关于 PUID / PGID / TZ（用惯 MoviePilot、群晖套件的用户请看）**
+> 本镜像**不需要**也**不使用** `PUID` / `PGID` / `UMASK` / `TZ` 这些变量，填了也不生效——请不要照搬其它项目的这几个参数。
+> - **权限**：容器以 `privileged` 运行，直接读写你映射的宿主机目录，无需设用户/组 ID。
+> - **时区**：程序内部已固定使用东八区（Asia/Shanghai），无需设置 `TZ`。
+>
+> 本镜像认的环境变量只有 `FSM_` 开头的那些（见上面的 `.env` / `docker run` 示例），照着填即可。
+
 ### 7. 如果 Emby / Jellyfin / Plex 也在 Docker 里
 
 媒体服务器容器要读取 MediaForge 挂载到宿主机的真实媒体目录时，媒体服务器那个容器的媒体卷必须开启传播：
@@ -348,6 +355,13 @@ First launch shows the login/register screen. Register, then contact the author 
 ### 6. About FUSE mounting
 
 The compose above already includes `privileged`, `/dev/fuse`, and `rshared` propagation. If a NAS reports `not a shared mount`, move `FSM_MEDIA_HOST_PATH` to a directory that supports propagation, or run `mount --make-rshared /your/media/dir` on the host.
+
+> **About PUID / PGID / TZ (if you're used to MoviePilot or Synology packages)**
+> This image does **not** use `PUID` / `PGID` / `UMASK` / `TZ` — setting them has no effect, so don't copy those from other projects.
+> - **Permissions**: the container runs `privileged` and reads/writes your mapped host dirs directly; no user/group ID needed.
+> - **Timezone**: the app is fixed to UTC+8 (Asia/Shanghai) internally; no `TZ` needed.
+>
+> The only env vars this image reads are the `FSM_`-prefixed ones shown above.
 
 ### 7. If Emby / Jellyfin / Plex also run in Docker
 

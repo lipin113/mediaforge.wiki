@@ -65,6 +65,8 @@ mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 
 > 命令分两半：前半段自动把媒体/STRM 目录准备成可传播挂载点（bind + make-rshared，解决 `not a shared mount`），`&&` 后半段才起容器。**一次粘贴即可，不用分步。**
 
+普通 Linux 服务器/电脑：路径 `/opt/mediaforge` 保持不动，**只改三个密钥**即可（哪些要改、哪些别动，见命令下方的对照表）。
+
 ```bash
 sudo sh -c '
 for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; do mkdir -p "$d"; done
@@ -88,31 +90,33 @@ done
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
+> ⚠️ **别在命令里加 `#` 注释**：命令带 `\` 换行时，行尾加注释会截断命令导致失败。要改的地方看下面这张表就行，命令保持原样复制粘贴。
+
 启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
 
-#### 📝 上面命令里要替换的地方（照这张表改，其它一个字都别动）
+#### 📝 命令里每一项要不要改（对照这张表，一目了然）
 
-**① 三个密钥（必须改，自己编三串各不相同的字母数字）**
+| 命令里的内容 | 要不要改 | 说明 |
+|---|---|---|
+| `FSM_MASTER_KEY=你的主密钥` | ✅ **必须改** | 换成你自己编的复杂字母数字，如 `MyKey_a8x2K9plmZ`（**别照抄示例**） |
+| `FSM_SESSION_SECRET=你的会话密钥` | ✅ **必须改** | 再编一串**不一样**的，如 `MySess_q7wE2rT5yu`（别照抄） |
+| `FSM_PROXY_TOKEN=你的播放token` | ✅ **必须改** | 再编一串**不一样**的，如 `MyTok_z3c8V1bnM6`（别照抄） |
+| 所有 `/opt/mediaforge` 路径 | ⭕ **普通 Linux 不用改** | 直接用，命令会自动建目录；NAS 才换（见下） |
+| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` | ❌ **不要改** | 容器内部路径 |
+| 冒号右边：`/app/data`、`/mnt/media`、`/strm` | ❌ **不要改** | 容器内部路径 |
+| 最后一行镜像地址 `crpi-....../mediaforge:latest` | ❌ **不要改** | 官方镜像地址 |
 
-| 命令里的 | 改成（示例，你换成自己的） |
+> **关于三个密钥**：示例值（`MyKey_...` 那些）**只是样子，千万别照抄**，否则和别人用同一个密钥不安全。自己编三串各不相同、越长越乱越好；**第一次设好就别再改**（改了已保存的网盘账号会解不开）；用记事本记下来。
+
+> **关于路径**：`docker run` 里形如 `-v /opt/mediaforge/data:/app/data`，**冒号 `:` 左边**是你服务器上的路径（可改），**右边**是容器内路径（别动）。命令里 `/opt/mediaforge` 一共出现 **7 处**，要换就**全部一起换成同一个新路径**，漏一处就会失败。
+
+**NAS 用户把所有 `/opt/mediaforge` 换成：**
+
+| 平台 | 换成 |
 |---|---|
-| `FSM_MASTER_KEY=你的主密钥` | `FSM_MASTER_KEY=MyKey_a8x2K9plmZ` |
-| `FSM_SESSION_SECRET=你的会话密钥` | `FSM_SESSION_SECRET=MySess_q7wE2rT5yu` |
-| `FSM_PROXY_TOKEN=你的播放token` | `FSM_PROXY_TOKEN=MyTok_z3c8V1bnM6` |
-
-> 三串各不相同、越长越乱越好。**第一次设好就别再改**（改了已保存的网盘账号会解不开）。请用记事本记下来。
-
-**② 路径（普通 Linux 云服务器 / 电脑：整段不用改，`/opt/mediaforge/...` 直接用，命令会自动建目录）**
-
-只有想换存储位置、或用 NAS 时才改。命令里 `/opt/mediaforge` 一共出现 **7 处**（前半段建目录 3 处 + 挂载传播 2 处 + `docker run` 里 3 处，其中媒体目录重复），换的时候**必须全部一起换成同一个新路径**，漏一处就会对不上导致失败。各平台建议路径：
-
-| 平台 | 把所有 `/opt/mediaforge` 换成 |
-|---|---|
-| 普通 Linux 服务器 / 电脑 | **不用换**，`/opt/mediaforge` 直接用 |
+| 普通 Linux 服务器 / 电脑 | **不用换**，`/opt/mediaforge` |
 | 群晖 Synology | `/volume1/docker/mediaforge` |
 | 威联通 QNAP | `/share/Container/mediaforge` |
-
-> **⚠️ 冒号左右的区别（别改错）**：`docker run` 最后那几行形如 `-v /opt/mediaforge/data:/app/data`，**冒号 `:` 左边**是你服务器上的路径（可以改），**冒号右边**（`/app/data`、`/mnt/media`、`/strm`）是容器内部路径，**永远不要改**。`FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` 也是容器内部路径，**不要改**。
 >
 > **权限**：`mount` 需要 root，所以命令用了 `sudo`（群晖/NAS 管理员账号默认可用）。如果你已经是 root，可把 `sudo` 去掉。
 
@@ -336,33 +340,35 @@ done
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
+> ⚠️ **Don't add `#` comments inside the command**: with `\` line-continuations, a trailing comment breaks the command. Use the table below instead; keep the command as-is.
+
 Then open `http://HOST_IP:7860`.
 
-#### 📝 What to replace (change only these; leave everything else exactly as-is)
+#### 📝 What to change (at a glance)
 
-**① Three secrets (required — invent three different alphanumeric strings)**
+| Item in the command | Change? | Notes |
+|---|---|---|
+| `FSM_MASTER_KEY=your-master-key` | ✅ **Must change** | Your own random string, e.g. `MyKey_a8x2K9plmZ` (**don't copy the example**) |
+| `FSM_SESSION_SECRET=your-session-secret` | ✅ **Must change** | A **different** one, e.g. `MySess_q7wE2rT5yu` |
+| `FSM_PROXY_TOKEN=your-playback-token` | ✅ **Must change** | Another **different** one, e.g. `MyTok_z3c8V1bnM6` |
+| All `/opt/mediaforge` paths | ⭕ **Keep on plain Linux** | Auto-created; NAS users replace (see below) |
+| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` | ❌ **Don't change** | In-container path |
+| Right of colon: `/app/data`, `/mnt/media`, `/strm` | ❌ **Don't change** | In-container paths |
+| Last line image `crpi-....../mediaforge:latest` | ❌ **Don't change** | Official image address |
 
-| In the command | Change to (example) |
-|---|---|
-| `FSM_MASTER_KEY=your-master-key` | `FSM_MASTER_KEY=MyKey_a8x2K9plmZ` |
-| `FSM_SESSION_SECRET=your-session-secret` | `FSM_SESSION_SECRET=MySess_q7wE2rT5yu` |
-| `FSM_PROXY_TOKEN=your-playback-token` | `FSM_PROXY_TOKEN=MyTok_z3c8V1bnM6` |
+> **Secrets**: the `MyKey_...` examples are **just samples — never copy them verbatim** (sharing a key with others is insecure). Invent three different, long, random strings; **never change them after the first run** (saved credentials would fail to decrypt); save them offline.
 
-> All three different, long and random. **Never change them after the first run** (saved cloud-drive credentials would fail to decrypt). Save them offline.
+> **Paths**: in `-v /opt/mediaforge/data:/app/data`, **left of `:`** is your host path (changeable), **right** is in-container (leave it). `/opt/mediaforge` appears **7 times** — if you change it, change **all 7** to the same path.
 
-**② Paths (plain Linux server/PC: leave `/opt/mediaforge/...` unchanged — it's auto-created)**
+**NAS users replace every `/opt/mediaforge` with:**
 
-`/opt/mediaforge` appears **7 times**. If you change it, change **all 7** to the same new path — missing one breaks it.
-
-| Platform | Replace every `/opt/mediaforge` with |
+| Platform | Replace with |
 |---|---|
 | Plain Linux server / PC | keep `/opt/mediaforge` (no change) |
 | Synology | `/volume1/docker/mediaforge` |
 | QNAP | `/share/Container/mediaforge` |
 
-> **⚠️ Left vs right of the colon**: in lines like `-v /opt/mediaforge/data:/app/data`, the **left** of `:` is your host path (changeable), the **right** (`/app/data`, `/mnt/media`, `/strm`) is the in-container path — **never change it**. `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` is also in-container — leave it.
->
-> **Permissions**: `mount` needs root, hence `sudo`. If you're already root, drop the `sudo`.
+> **Permissions**: `mount` needs root, hence `sudo`. If you're already root, drop it.
 
 ### 4. Option B: Docker Compose (recommended, full mount support)
 

@@ -2,6 +2,8 @@
 
 > 中文在前，English below. 适用于 Linux 服务器、群晖/威联通等各类 NAS、以及任何装了 Docker 的环境。
 
+> 不想装 Docker？看 [Linux 原生部署（不装 Docker）](Native-Linux)。
+
 ---
 
 ## 中文

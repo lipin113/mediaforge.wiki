@@ -4,7 +4,8 @@
 - [首页 / Home](Home)
 - [特性详解 / Features](Features)
 - [安装部署 / Installation](Installation)
-- [Docker / Linux 部署 / Docker & Linux](Docker-and-Linux)
+- [Docker 部署 / Docker](Docker-and-Linux)
+- [Linux 原生部署 / Native Linux](Native-Linux)
 - [快速上手 / Quick Start](Quick-Start)
 
 **各平台 / Platforms**

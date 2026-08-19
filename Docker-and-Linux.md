@@ -90,9 +90,29 @@ done
 
 启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
 
-> **路径**：普通 Linux 直接用上面的 `/opt/mediaforge/...`；群晖等把这 5 处路径换成你上面表格里的实际路径（如 `/volume1/docker/mediaforge/...`），前半段和 `docker run` 里的路径要一致。
->
-> **三个密钥**：`FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` 各写一串复杂的字母数字（越长越好），**第一次设定后不要再改**（改了会导致已保存的账号凭证无法解密）。请自己离线记好。
+#### 📝 上面命令里要替换的地方（照这张表改，其它一个字都别动）
+
+**① 三个密钥（必须改，自己编三串各不相同的字母数字）**
+
+| 命令里的 | 改成（示例，你换成自己的） |
+|---|---|
+| `FSM_MASTER_KEY=你的主密钥` | `FSM_MASTER_KEY=MyKey_a8x2K9plmZ` |
+| `FSM_SESSION_SECRET=你的会话密钥` | `FSM_SESSION_SECRET=MySess_q7wE2rT5yu` |
+| `FSM_PROXY_TOKEN=你的播放token` | `FSM_PROXY_TOKEN=MyTok_z3c8V1bnM6` |
+
+> 三串各不相同、越长越乱越好。**第一次设好就别再改**（改了已保存的网盘账号会解不开）。请用记事本记下来。
+
+**② 路径（普通 Linux 云服务器 / 电脑：整段不用改，`/opt/mediaforge/...` 直接用，命令会自动建目录）**
+
+只有想换存储位置、或用 NAS 时才改。命令里 `/opt/mediaforge` 一共出现 **7 处**（前半段建目录 3 处 + 挂载传播 2 处 + `docker run` 里 3 处，其中媒体目录重复），换的时候**必须全部一起换成同一个新路径**，漏一处就会对不上导致失败。各平台建议路径：
+
+| 平台 | 把所有 `/opt/mediaforge` 换成 |
+|---|---|
+| 普通 Linux 服务器 / 电脑 | **不用换**，`/opt/mediaforge` 直接用 |
+| 群晖 Synology | `/volume1/docker/mediaforge` |
+| 威联通 QNAP | `/share/Container/mediaforge` |
+
+> **⚠️ 冒号左右的区别（别改错）**：`docker run` 最后那几行形如 `-v /opt/mediaforge/data:/app/data`，**冒号 `:` 左边**是你服务器上的路径（可以改），**冒号右边**（`/app/data`、`/mnt/media`、`/strm`）是容器内部路径，**永远不要改**。`FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` 也是容器内部路径，**不要改**。
 >
 > **权限**：`mount` 需要 root，所以命令用了 `sudo`（群晖/NAS 管理员账号默认可用）。如果你已经是 root，可把 `sudo` 去掉。
 
@@ -318,11 +338,31 @@ done
 
 Then open `http://HOST_IP:7860`.
 
-> **Paths**: plain Linux can use `/opt/mediaforge/...` as-is; on Synology/QNAP replace all 5 occurrences with your real paths (e.g. `/volume1/docker/mediaforge/...`) — the prep half and the `docker run` half must use the same paths.
+#### 📝 What to replace (change only these; leave everything else exactly as-is)
+
+**① Three secrets (required — invent three different alphanumeric strings)**
+
+| In the command | Change to (example) |
+|---|---|
+| `FSM_MASTER_KEY=your-master-key` | `FSM_MASTER_KEY=MyKey_a8x2K9plmZ` |
+| `FSM_SESSION_SECRET=your-session-secret` | `FSM_SESSION_SECRET=MySess_q7wE2rT5yu` |
+| `FSM_PROXY_TOKEN=your-playback-token` | `FSM_PROXY_TOKEN=MyTok_z3c8V1bnM6` |
+
+> All three different, long and random. **Never change them after the first run** (saved cloud-drive credentials would fail to decrypt). Save them offline.
+
+**② Paths (plain Linux server/PC: leave `/opt/mediaforge/...` unchanged — it's auto-created)**
+
+`/opt/mediaforge` appears **7 times**. If you change it, change **all 7** to the same new path — missing one breaks it.
+
+| Platform | Replace every `/opt/mediaforge` with |
+|---|---|
+| Plain Linux server / PC | keep `/opt/mediaforge` (no change) |
+| Synology | `/volume1/docker/mediaforge` |
+| QNAP | `/share/Container/mediaforge` |
+
+> **⚠️ Left vs right of the colon**: in lines like `-v /opt/mediaforge/data:/app/data`, the **left** of `:` is your host path (changeable), the **right** (`/app/data`, `/mnt/media`, `/strm`) is the in-container path — **never change it**. `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` is also in-container — leave it.
 >
-> **The three secrets**: set `FSM_MASTER_KEY` / `FSM_SESSION_SECRET` / `FSM_PROXY_TOKEN` each to a long random alphanumeric string, and **do not change them after the first run** (changing them makes saved credentials undecryptable). Keep them safe offline.
->
-> **Permissions**: `mount` needs root, hence `sudo` (NAS admin accounts have it by default). If you're already root, drop the `sudo`.
+> **Permissions**: `mount` needs root, hence `sudo`. If you're already root, drop the `sudo`.
 
 ### 4. Option B: Docker Compose (recommended, full mount support)
 

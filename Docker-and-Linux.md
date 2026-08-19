@@ -65,7 +65,32 @@ mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 
 > 命令分两半：前半段自动把媒体/STRM 目录准备成可传播挂载点（bind + make-rshared，解决 `not a shared mount`），`&&` 后半段才起容器。**一次粘贴即可，不用分步。**
 
-普通 Linux 服务器/电脑：路径 `/opt/mediaforge` 保持不动，**只改三个密钥**即可（哪些要改、哪些别动，见命令下方的对照表）。
+**先看图解**（`←` 后面是每行说明，标了哪些要改、哪些别动）。普通 Linux 服务器/电脑：**只改 3 个 `★必须改` 的密钥，所有 `/opt/mediaforge` 路径原样不动**。
+
+```text
+sudo sh -c '
+for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; do mkdir -p "$d"; done   ← 自动建3个目录,不用改
+for d in /opt/mediaforge/media /opt/mediaforge/strm; do
+  grep -q " $d " /proc/self/mountinfo || mount --bind "$d" "$d"    ← 挂载传播预处理,不用改
+  mount --make-rshared "$d"
+done
+' && sudo docker run -d --name mediaforge \
+  --network host --privileged --init \
+  --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
+  --security-opt apparmor:unconfined \
+  --restart unless-stopped \
+  -e FSM_MASTER_KEY=你的主密钥 \                        ← ★必须改:换成你自己编的复杂字母数字
+  -e FSM_SESSION_SECRET=你的会话密钥 \                  ← ★必须改:再换一串不一样的
+  -e FSM_PROXY_TOKEN=你的播放token \                    ← ★必须改:再换一串不一样的
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \  ← 媒体目录(你服务器上的),普通Linux不用改;NAS换
+  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \          ← 容器内路径,【绝对不要改】
+  -v /opt/mediaforge/data:/app/data \                   ← 数据缓存目录。冒号左可改,右/app/data别改
+  -v /opt/mediaforge/media:/mnt/media:rshared \          ← 挂载目录。冒号左可改,右/mnt/media别改
+  -v /opt/mediaforge/strm:/strm \                       ← strm文件目录。冒号左可改,右/strm别改
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest   ← 镜像地址,不要改
+```
+
+⚠️ **上面那段带 `←` 说明的是图解，别直接复制**（`←` 注释会让命令跑不了）。看懂后，**复制下面这段干净的去运行**（普通 Linux 只改 3 个密钥，路径不动）：
 
 ```bash
 sudo sh -c '
@@ -89,29 +114,6 @@ done
   -v /opt/mediaforge/strm:/strm \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
-
-> ⚠️ **上面那段命令保持原样复制粘贴，别在里面加 `#` 注释**（命令带 `\` 换行时行尾加注释会截断命令、导致失败）。每行是什么意思、要不要改，看下面这张**图解**👇
-
-**📌 命令逐行图解（对照着看，← 后面是说明，这个图解块别复制去运行）**
-
-```text
-sudo sh -c '
-for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; ...   ← 自动建3个目录。普通Linux不用改
-...(中间几行是挂载传播,不用改)...
-' && sudo docker run -d --name mediaforge \
-  ...(--network/--privileged 等固定参数,不用改)...
-  -e FSM_MASTER_KEY=你的主密钥 \                       ← ★必须改:换成你自己编的复杂字母数字
-  -e FSM_SESSION_SECRET=你的会话密钥 \                 ← ★必须改:再换一串不一样的
-  -e FSM_PROXY_TOKEN=你的播放token \                   ← ★必须改:再换一串不一样的
-  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \ ← 媒体目录(你服务器上的)。普通Linux不用改;NAS换
-  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \         ← 容器内路径,【绝对不要改】
-  -v /opt/mediaforge/data:/app/data \                  ← 冒号左=数据目录(可改) 右=/app/data(容器内,别改)
-  -v /opt/mediaforge/media:/mnt/media:rshared \         ← 冒号左=媒体目录(可改) 右=/mnt/media(容器内,别改)
-  -v /opt/mediaforge/strm:/strm \                      ← 冒号左=STRM目录(可改) 右=/strm(容器内,别改)
-  crpi-....../mediafore/mediaforge:latest               ← 镜像地址,不要改
-```
-
-> 一句话：**普通 Linux 服务器/电脑，只改上面 3 个 `★必须改` 的密钥，所有 `/opt/mediaforge` 路径原样不动**（命令会自动建目录）。NAS 用户把所有 `/opt/mediaforge` 一起换（见下方对照表）。
 
 启动后访问 `http://宿主机IP:7860` 就能看到登录界面。
 
@@ -334,9 +336,32 @@ mkdir -p /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data
 
 ### 3. Option A: one-line run (docker run)
 
-**Replace the paths and three secrets with your own**, then copy-paste the whole block (run as root or with sudo).
+**Read the diagram first** (`←` marks each line — what to change, what to leave). On a plain Linux server/PC: **change only the 3 `★CHANGE` secrets; leave every `/opt/mediaforge` path as-is**.
 
-> The command has two halves: the first prepares the media/STRM dirs as shared mount points (bind + make-rshared, fixing `not a shared mount`); after `&&` it starts the container. **One paste, no separate steps.**
+```text
+sudo sh -c '
+for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; do mkdir -p "$d"; done   ← auto-creates 3 dirs, keep
+for d in /opt/mediaforge/media /opt/mediaforge/strm; do
+  grep -q " $d " /proc/self/mountinfo || mount --bind "$d" "$d"    ← mount-propagation prep, keep
+  mount --make-rshared "$d"
+done
+' && sudo docker run -d --name mediaforge \
+  --network host --privileged --init \
+  --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse \
+  --security-opt apparmor:unconfined \
+  --restart unless-stopped \
+  -e FSM_MASTER_KEY=your-master-key \                    ← ★CHANGE: your own random string
+  -e FSM_SESSION_SECRET=your-session-secret \            ← ★CHANGE: a different one
+  -e FSM_PROXY_TOKEN=your-playback-token \               ← ★CHANGE: another different one
+  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \  ← host media dir; plain Linux keep, NAS replace
+  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \          ← in-container path, DO NOT change
+  -v /opt/mediaforge/data:/app/data \                    ← data/cache dir. left changeable, right /app/data keep
+  -v /opt/mediaforge/media:/mnt/media:rshared \          ← mount dir. left changeable, right /mnt/media keep
+  -v /opt/mediaforge/strm:/strm \                        ← strm files dir. left changeable, right /strm keep
+  crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest   ← image, DO NOT change
+```
+
+⚠️ **The block above (with `←`) is a diagram — don't copy it** (the `←` notes break the command). Once you understand it, **copy the clean block below to run** (plain Linux: change only the 3 secrets, keep paths):
 
 ```bash
 sudo sh -c '
@@ -360,29 +385,6 @@ done
   -v /opt/mediaforge/strm:/strm \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
-
-> ⚠️ **Copy the command above as-is; don't add `#` comments inside it** (with `\` line-continuations a trailing comment breaks it). See the annotated diagram below for what each line means. 👇
-
-**📌 Annotated diagram (for reading only — don't run this block; `←` marks notes)**
-
-```text
-sudo sh -c '
-for d in /opt/mediaforge/media /opt/mediaforge/strm /opt/mediaforge/data; ...   ← auto-creates 3 dirs; plain Linux: keep
-...(mount-propagation lines, keep)...
-' && sudo docker run -d --name mediaforge \
-  ...(--network/--privileged etc. fixed flags, keep)...
-  -e FSM_MASTER_KEY=your-master-key \                  ← ★CHANGE: your own random string
-  -e FSM_SESSION_SECRET=your-session-secret \          ← ★CHANGE: a different one
-  -e FSM_PROXY_TOKEN=your-playback-token \             ← ★CHANGE: another different one
-  -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \ ← host media dir; plain Linux keep, NAS replace
-  -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \         ← in-container path, DO NOT change
-  -v /opt/mediaforge/data:/app/data \                  ← left=data dir(changeable) right(DO NOT)
-  -v /opt/mediaforge/media:/mnt/media:rshared \         ← left=media(changeable) right(DO NOT)
-  -v /opt/mediaforge/strm:/strm \                      ← left=STRM(changeable) right(DO NOT)
-  crpi-....../mediafore/mediaforge:latest               ← image address, DO NOT change
-```
-
-> In short: **on a plain Linux server/PC, change only the 3 `★CHANGE` secrets; leave every `/opt/mediaforge` path as-is** (auto-created). NAS users replace all `/opt/mediaforge` together (see table below).
 
 Then open `http://HOST_IP:7860`.
 

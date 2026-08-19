@@ -8,6 +8,26 @@
 
 ## 中文
 
+## 🚀 NAS 用户：一条命令自动装好（群晖 / 飞牛 / 威联通 / 绿联 / 铁威马）
+
+NAS 用户**最省事的方式** —— SSH 登录你的 NAS，用 root 执行**这一条命令**，全自动完成：识别 NAS 类型 → 拉镜像 → 自动建目录（在 File Station 看得到）→ 处理挂载传播 → 生成密钥 → 启动 + 开机自启：
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-nas.sh | sudo bash
+```
+
+跑完打印访问地址（`http://你的NAS_IP:7860`），打开就能用。
+
+- **自动适配**：群晖 / 绿联 / 铁威马（`/volume1`）、飞牛（`/vol1/1000`）、威联通（`/share`），数据放各家 `docker` 共享文件夹下的 `mediaforge/`，**File Station 里能看到**。
+- **升级/重装**：再跑一次同一条命令即可（拉最新镜像 + 复用原密钥，不会导致已保存账号失效）。
+- 密钥自动生成并存在 `.../mediaforge/mediaforge.env`（**请备份**）。
+- 若 `cdn.jsdelivr.net` 慢，把地址换成 `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/install-nas.sh`。
+- 怎么进 NAS 的 SSH：群晖在「控制面板 → 终端机和 SNMP → 启用 SSH」，其它 NAS 类似。装完就不用再碰命令行了，全在网页管理。
+
+> 下面是**手动部署**方式（想自己控制路径、或非 NAS 的普通服务器用）。不想装 Docker 的看 [Linux 原生部署](Native-Linux)。
+
+---
+
 MediaForge 以 Docker 镜像发布，已托管在**阿里云镜像仓库（公开，无需登录即可拉取）**。你**不需要下载源码、不需要本地构建**，拉取镜像直接运行即可。
 
 > **镜像地址**

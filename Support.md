@@ -33,7 +33,7 @@ MediaForge 由个人开发者利用业余时间持续开发与维护。如果它
 
 - **试用 2 天 ¥0.1**：先体验，满意再支持
 - **年度支持 ¥88 / 年**
-- 🐦 **终身·早鸟 ¥199**：限前 **500 位**，先到先得
+- 🐦 **终身·早鸟 ¥199**：名额有限，先到先得
 - **终身·常规 ¥288**：早鸟名额满后恢复
 
 > 终身档一次即可，后续持续更新无需再付；年度档每年续。名额有限，早鸟从速。
@@ -77,7 +77,7 @@ MediaForge is developed and maintained by an individual developer in their spare
 
 - **2-day trial ¥0.1**: try it first, support if you like it
 - **Yearly support ¥88 / year**
-- 🐦 **Lifetime · Early bird ¥199**: first **500 supporters** only, first come first served
+- 🐦 **Lifetime · Early bird ¥199**: limited slots, first come first served
 - **Lifetime · Regular ¥288**: after the early-bird slots are filled
 
 > The lifetime tier is a one-time payment — keep getting updates with no further fees; the yearly tier renews each year. Slots are limited, so the early bird price won't last.

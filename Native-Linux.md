@@ -27,6 +27,29 @@ curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/install-n
 
 > 挂载网盘功能依赖 `fuse3` 和 `rclone`，脚本已自动安装。只用 STRM 不用挂载则无所谓。
 
+### 📁 脚本把东西装在哪（重要，先看清楚）
+
+一键脚本全部装在 **`/opt/mediaforge/`** 下，自动建好这些目录：
+
+| 用途 | 路径 | 说明 |
+|------|------|------|
+| **网盘挂载位置（media）** | `/opt/mediaforge/media` | 网盘挂载到本地后，**真实媒体文件显示在这里**。给 Emby/Jellyfin/Plex 扫库时，指向这个目录（或其子目录）。 |
+| **STRM / NFO 存放** | `/opt/mediaforge/strm` | 生成的 `.strm` / `.nfo` 文件放这里。STRM 媒体库指向这个目录。 |
+| 程序数据 | `/opt/mediaforge/data` | 配置、缓存、加密后的账号凭证。 |
+| 二进制 | `/opt/mediaforge/fsdockerd` | 主程序。 |
+| 密钥文件 | `/opt/mediaforge/mediaforge.env` | 三个密钥 + 路径配置，**请务必备份**（尤其 `FSM_MASTER_KEY`，丢了已保存的账号解不开）。 |
+
+**⚠️ 关于在 Web 界面里填路径：**
+
+- **挂载目录**：媒体挂载路径已由脚本写死为 `/opt/mediaforge/media`（`mediaforge.env` 里的 `FSM_MOUNT_HOST_PATH_PREFIX` 和 `FSM_MOUNT_RUNTIME_PATH_PREFIX`）。在网盘挂载设置里，挂载点填 `/opt/mediaforge/media` 或它下面的子目录（如 `/opt/mediaforge/media/电影`）。
+- **STRM 输出目录**：脚本只是**预建了空目录** `/opt/mediaforge/strm`，并没有写进配置。你要在 **Web 界面的 STRM 设置里手动填** `/opt/mediaforge/strm`（原生方式直接用宿主机真实路径，不像 Docker 要区分容器内外）。
+
+**想换到别的位置**（比如挂到大容量数据盘 `/data`）：
+
+- 改 **media**：编辑 `/opt/mediaforge/mediaforge.env`，把 `FSM_MOUNT_HOST_PATH_PREFIX` 和 `FSM_MOUNT_RUNTIME_PATH_PREFIX` 两行都改成你的新路径（两者必须一致），然后 `systemctl restart mediaforge`。
+- 改 **STRM**：直接在 Web 界面 STRM 设置里填你想要的目录即可，不用改配置文件。
+- 换路径前先建好目录并给权限：`mkdir -p /你的新目录 && chmod 755 /你的新目录`。
+
 ---
 
 <details>
@@ -219,6 +242,29 @@ It prints the access URL (`http://YOUR_IP:7860`) when done.
 - **Upgrade/reinstall**: run the same command again — pulls the latest binary and **reuses your existing keys**.
 - Ops: `systemctl restart mediaforge`, `journalctl -u mediaforge -f`, `systemctl stop mediaforge`.
 - If `cdn.jsdelivr.net` is slow, use `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/install-native.sh` instead.
+
+### 📁 Where the script puts things (important — read first)
+
+Everything goes under **`/opt/mediaforge/`**. The script creates these directories automatically:
+
+| Purpose | Path | Notes |
+|---------|------|-------|
+| **Cloud-drive mount location (media)** | `/opt/mediaforge/media` | Once a drive is mounted, **real media files show up here**. Point Emby/Jellyfin/Plex at this directory (or a subdir). |
+| **STRM / NFO output** | `/opt/mediaforge/strm` | Generated `.strm` / `.nfo` files go here. Point your STRM library at this directory. |
+| Program data | `/opt/mediaforge/data` | Config, cache, encrypted account credentials. |
+| Binary | `/opt/mediaforge/fsdockerd` | Main program. |
+| Key file | `/opt/mediaforge/mediaforge.env` | Three secrets + path config — **back this up** (especially `FSM_MASTER_KEY`; lose it and saved accounts can't be decrypted). |
+
+**⚠️ About entering paths in the Web UI:**
+
+- **Mount directory**: the media mount path is hard-set by the script to `/opt/mediaforge/media` (`FSM_MOUNT_HOST_PATH_PREFIX` and `FSM_MOUNT_RUNTIME_PATH_PREFIX` in `mediaforge.env`). In the drive mount settings, use `/opt/mediaforge/media` or a subdir under it (e.g. `/opt/mediaforge/media/Movies`).
+- **STRM output directory**: the script only **pre-creates the empty dir** `/opt/mediaforge/strm` — it is not written into config. You must **fill `/opt/mediaforge/strm` in the Web UI STRM settings** yourself (native mode uses the real host path directly — no container/host split like Docker).
+
+**To use a different location** (e.g. a large data disk `/data`):
+
+- Change **media**: edit `/opt/mediaforge/mediaforge.env`, set both `FSM_MOUNT_HOST_PATH_PREFIX` and `FSM_MOUNT_RUNTIME_PATH_PREFIX` to your new path (they must match), then `systemctl restart mediaforge`.
+- Change **STRM**: just enter the directory you want in the Web UI STRM settings — no config file edit needed.
+- Create the dir with permissions first: `mkdir -p /your/new/dir && chmod 755 /your/new/dir`.
 
 ---
 

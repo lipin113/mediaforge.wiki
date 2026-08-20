@@ -315,6 +315,46 @@ docker compose pull && docker compose up -d   # 更新到最新镜像
 docker stop mediaforge && docker rm mediaforge # 停止并删除容器（数据在宿主机目录里，不会丢）
 ```
 
+### 9. 卸载 / 彻底删除
+
+> **⚠️ 遇到「停了 Docker、删了容器，数据文件夹却删不掉，报『删除失败，请检查您是否有适当的权限』」？这是正常现象，不是权限问题。**
+>
+> **原因**：安装时为了让网盘 FUSE 挂载在宿主机可见，对 `media`、`strm` 两个目录做了 `mount --bind` + `--make-rshared`。这层挂载建在宿主机上、**不归 Docker 容器生命周期管**——所以容器删了之后，这两个目录仍是「活的挂载点」，File Station 删它就会报权限错（其实是挂载点被占用）。手动 `docker stop` / `docker rm` 解决不了这一层。
+
+**最省事：一条命令自动卸载**（停容器 + 卸载所有残留挂载，**保留**数据目录，之后你就能在 File Station 里正常删了）：
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/uninstall-nas.sh | sudo bash
+```
+
+想**连数据目录一起删掉**（含密钥 `mediaforge.env` 和加密缓存 `data/`），加 `--purge`：
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/uninstall-nas.sh | sudo bash -s -- --purge
+```
+
+- 若安装时手动指定过路径，卸载也照样传：`... | sudo bash -s -- /你的docker路径`（要删目录再补 `--purge`）。
+- 脚本会自动定位数据目录、按「先子挂载后父挂载」的顺序把残留挂载卸干净，卸不动的会用延迟卸载兜底。
+- `cdn.jsdelivr.net` 慢就换 `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/uninstall-nas.sh`。
+
+**手动卸载**（不想用脚本时，SSH 登录 NAS 用 root 执行；把路径换成你自己的）：
+
+```bash
+# 1) 停并删容器
+docker rm -f mediaforge
+# 2) 卸载残留挂载(先卸 media 下的网盘子挂载,再卸 media/strm 自身的 bind 挂载)
+#    先看还有哪些挂载点:
+grep mediaforge /proc/self/mountinfo
+#    逐个卸载(群晖示例路径,按上面查到的实际路径卸):
+umount /volume1/docker/mediaforge/media 2>/dev/null || umount -l /volume1/docker/mediaforge/media
+umount /volume1/docker/mediaforge/strm  2>/dev/null || umount -l /volume1/docker/mediaforge/strm
+# 3) 确认没残留后就能删目录了
+grep mediaforge /proc/self/mountinfo   # 无输出=干净
+rm -rf /volume1/docker/mediaforge      # 或直接在 File Station 里删
+```
+
+> 实在卸不动（被别的进程占用）时，**重启一次 NAS** 就会释放所有挂载，之后即可正常删除目录。
+
 ---
 
 ## English
@@ -518,4 +558,42 @@ docker restart mediaforge
 docker compose pull && docker compose up -d
 docker stop mediaforge && docker rm mediaforge   # data stays in host dirs
 ```
+
+### 9. Uninstall / fully remove
+
+> **⚠️ Stopped Docker, removed the container, but the data folder won't delete — "delete failed, check your permissions"? This is expected, not a real permission problem.**
+>
+> **Why**: to make cloud-drive FUSE mounts visible on the host, the installer runs `mount --bind` + `--make-rshared` on the `media` and `strm` directories. Those mounts live on the host and are **not tied to the container's lifecycle** — so after the container is gone, the two directories are still *live mount points*, and File Station refuses to delete them (the "permission" error really means "mount point busy"). Plain `docker stop` / `docker rm` doesn't clear this layer.
+
+**Easiest — one command** (stops the container + unmounts all leftovers, **keeps** the data dir so you can then delete it normally in File Station):
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/uninstall-nas.sh | sudo bash
+```
+
+To **also delete the data directory** (including the `mediaforge.env` keys and the encrypted `data/` cache), add `--purge`:
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/lipin113/mediaforge@main/deploy/uninstall-nas.sh | sudo bash -s -- --purge
+```
+
+- If you passed a custom path at install time, pass it here too: `... | sudo bash -s -- /your/docker/path` (append `--purge` to delete the dir).
+- The script auto-locates the data dir and unmounts leftovers child-first, with lazy unmount as a fallback.
+- If `cdn.jsdelivr.net` is slow, use `https://raw.githubusercontent.com/lipin113/mediaforge/main/deploy/uninstall-nas.sh`.
+
+**Manual uninstall** (SSH into the NAS as root; replace paths with yours):
+
+```bash
+# 1) stop & remove the container
+docker rm -f mediaforge
+# 2) unmount leftovers (child mounts under media first, then the media/strm bind mounts)
+grep mediaforge /proc/self/mountinfo                 # see what's still mounted
+umount /volume1/docker/mediaforge/media 2>/dev/null || umount -l /volume1/docker/mediaforge/media
+umount /volume1/docker/mediaforge/strm  2>/dev/null || umount -l /volume1/docker/mediaforge/strm
+# 3) once clean, the folder deletes fine
+grep mediaforge /proc/self/mountinfo                 # no output = clean
+rm -rf /volume1/docker/mediaforge                    # or delete in File Station
+```
+
+> If a mount stubbornly stays busy, **rebooting the NAS** releases all mounts, after which the folder deletes normally.
 

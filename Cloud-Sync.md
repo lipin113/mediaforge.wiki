@@ -6,7 +6,7 @@
 
 ## 中文
 
-在 **「授权激活」** 页内的「云同步（端到端加密）」板块。它**只同步网盘账号凭证**，换设备登录后即用、免重扫码。
+在 **「账号与设备」** 页内的「云同步（端到端加密）」板块。它**只同步网盘账号凭证**，换设备登录后即用、免重扫码。
 
 ### 特点
 
@@ -16,7 +16,7 @@
 
 ### 使用
 
-- 登录 / 激活时、以及授权到期自动刷新时，会自动同步一次。
+- 登录时、以及授权自动刷新时，会自动同步一次。
 - `上传本机账号`：把本机网盘账号加密上传到云端。
 - `从云端拉取账号`：把云端账号写回本机（按账号 ID 合并，保留本地专有凭证）。
 
@@ -29,7 +29,7 @@
 
 ## English
 
-Under the "Cloud Sync (E2EE)" panel inside the **"License Activation"** page. It **syncs only cloud-drive credentials**, so a new device is ready after login without re-scanning QR codes.
+Under the "Cloud Sync (E2EE)" panel inside the **"Account & Devices"** page. It **syncs only cloud-drive credentials**, so a new device is ready after login without re-scanning QR codes.
 
 ### Highlights
 
@@ -39,7 +39,7 @@ Under the "Cloud Sync (E2EE)" panel inside the **"License Activation"** page. It
 
 ### Usage
 
-- Syncs automatically on login/activation and on auto-refresh when the license renews.
+- Syncs automatically on login and on auto-refresh when the license renews.
 - `Upload local accounts`: encrypt and upload this machine's drive accounts to the cloud.
 - `Pull accounts from cloud`: write cloud accounts back locally (merged by account ID, keeping local-only credentials).
 

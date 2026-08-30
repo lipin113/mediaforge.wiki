@@ -25,24 +25,17 @@
 
 <img src="qq-group-qr.jpg" alt="QQ 群二维码" width="240">
 
-### 捐赠支持
+### 自愿打赏
 
-MediaForge 由个人开发者利用业余时间持续开发与维护。如果它对你有帮助，欢迎**捐赠支持**，你的支持是项目持续更新的动力。
+MediaForge **邮箱注册即可使用**，无需付费、无需激活。
 
-**支持档位**
-
-- **试用 2 天 ¥0.1**：先体验，满意再支持
-- **年度支持 ¥88 / 年**
-- 🐦 **终身·早鸟 ¥199**：名额有限，先到先得
-- **终身·常规 ¥288**：早鸟名额满后恢复
-
-> 终身档一次即可，后续持续更新无需再付；年度档每年续。名额有限，早鸟从速。
+它由个人开发者利用业余时间持续开发与维护。如果它对你有帮助，欢迎**自愿打赏**支持一下，这是项目持续更新的动力——打赏纯属自愿。
 
 支持**支付宝**与**微信支付**：
 
 <img src="donate-alipay.jpg" alt="支付宝" width="240"> <img src="donate-wechat.png" alt="微信支付" width="240">
 
-> ⚠️ **重要：捐赠时请务必在付款备注里写上你的邮箱账号**（即你登录 MediaForge 用的邮箱），否则无法为你开通对应账号。也可以在捐赠前先通过上方联系方式联系作者。
+> 💛 感谢每一位支持者。打赏无需备注，也不影响任何功能的使用。
 
 感谢每一位支持者。你们的鼓励让这个项目走得更远。
 
@@ -71,21 +64,12 @@ For questions, suggestions, or help, reach out via the following.
 
 ### Support via donation
 
-MediaForge is developed and maintained by an individual developer in their spare time. If it helps you, you are warmly welcome to **support the project with a donation** — your support keeps the project going.
+MediaForge is **free to use — just register with your email**, no payment and no activation required.
 
-**Support tiers**
-
-- **2-day trial ¥0.1**: try it first, support if you like it
-- **Yearly support ¥88 / year**
-- 🐦 **Lifetime · Early bird ¥199**: limited slots, first come first served
-- **Lifetime · Regular ¥288**: after the early-bird slots are filled
-
-> The lifetime tier is a one-time payment — keep getting updates with no further fees; the yearly tier renews each year. Slots are limited, so the early bird price won't last.
+It is developed and maintained by an individual developer in their spare time. If it helps you, you are warmly welcome to **leave a tip** — it keeps the project going, and it is entirely voluntary.
 
 **Alipay** and **WeChat Pay** are supported:
 
 <img src="donate-alipay.jpg" alt="Alipay" width="240"> <img src="donate-wechat.png" alt="WeChat Pay" width="240">
 
-> ⚠️ **Important: when donating, please add your email account (the one you use to log in to MediaForge) in the payment note** — otherwise the corresponding account cannot be activated for you. You may also contact the author first via the methods above.
-
-Thank you to every supporter — your encouragement carries this project further.
+> 💛 Thank you to every supporter. No payment note is needed, and tipping does not affect the use of any feature.

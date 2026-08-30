@@ -6,7 +6,7 @@
 
 ## 中文
 
-装好并访问 `http://宿主机IP:7860` 后（见 [安装部署](Installation)），第一步是登录并激活授权。
+装好并访问 `http://宿主机IP:7860` 后（见 [安装部署](Installation)），第一步是用邮箱注册账号，注册完即可直接使用。
 
 ### 首次使用：初始化管理员
 
@@ -23,22 +23,21 @@
 - 换设备 / 重新登录都需要邮箱验证码（防盗号）。
 - 点 `进入控制台`。
 
-### 激活授权
+### 注册即可使用
 
-进入「授权激活」板块：
+**邮箱注册完成后即可直接使用，无需再手动激活。**
 
-- 未激活或授权失效时，**网盘挂载与媒体整理功能会被锁定**。
-- 填 `邮箱` + `密码`，点 `激活 / 登录`；可点 `刷新状态` 查看当前授权。
-- 概览页未授权时会显示「功能已锁定 · 未授权」和 `前往授权激活` 按钮。
-- 首次可申请 2 天试用；如果 MediaForge 对你有帮助，欢迎[捐赠支持](Support)项目持续开发。
+- 注册成功即自动登录进入控制台，网盘挂载、媒体整理等功能开箱即用。
+- 在「账号与设备」板块可查看当前账号状态与已绑定设备。
+- 如果 MediaForge 对你有帮助，欢迎[自愿打赏](Support)支持项目持续开发（纯自愿）。
 
-> 一个账号最多绑定 3 台设备，不区分平台（在「已绑定设备」里查看）。
+> 一个账号最多绑定 3 台设备，不区分平台（在「账号与设备」里查看）。
 
 ---
 
 ## English
 
-After installing and opening `http://HOST_IP:7860` (see [Installation](Installation)), the first step is to log in and activate.
+After installing and opening `http://HOST_IP:7860` (see [Installation](Installation)), the first step is to register with your email — once registered, you can use it right away.
 
 ### First time: initialize the admin
 
@@ -55,13 +54,12 @@ The landing page is the login page. Click **"No account? Register"** to switch t
 - A new device or re-login always requires the email code (anti-theft).
 - Click `Enter console`.
 
-### Activate the license
+### Ready to use after registration
 
-Open the "License Activation" section:
+**Once you register with your email, you can use it right away — no separate activation needed.**
 
-- While inactive or expired, **cloud-drive mounting and media organizing are locked**.
-- Enter `Email` + `Password`, click `Activate / Log in`; click `Refresh status` to check current authorization.
-- When unlicensed, the overview shows "Locked · Unlicensed" and a `Go to activation` button.
-- A 2-day trial or a purchased license is available.
+- Registration logs you into the console automatically; cloud-drive mounting and media organizing work out of the box.
+- Check your account status and bound devices in the "Account & Devices" section.
+- If MediaForge helps you, a voluntary [tip](Support) is warmly welcome (entirely optional).
 
-> One account binds up to 3 devices, platform-agnostic (see "Bound devices").
+> One account binds up to 3 devices, platform-agnostic (see "Account & Devices").

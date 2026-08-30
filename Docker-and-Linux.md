@@ -278,7 +278,7 @@ docker compose up -d
 - **Web 管理界面**：`http://宿主机IP:7860`
 - **播放网关健康检查**：`http://宿主机IP:17860/health`
 
-第一次打开是登录/注册界面。注册账号、联系作者开通授权后即可使用（授权说明见 [登录与激活](Login-and-Activation) 和 [联系与支持](Support)）。
+第一次打开是登录/注册界面。用邮箱注册账号后即可直接使用（说明见 [登录与激活](Login-and-Activation) 和 [联系与支持](Support)）。
 
 > **在 Web 界面里填路径时用的是容器内路径**：媒体填 `/mnt/media`，STRM/NFO 填 `/strm`（不是宿主机路径）。
 
@@ -524,7 +524,7 @@ docker compose up -d
 - **Web admin UI**: `http://HOST_IP:7860`
 - **Playback gateway health check**: `http://HOST_IP:17860/health`
 
-First launch shows the login/register screen. Register, then contact the author to activate (see [Login & Activation](Login-and-Activation) and [Contact & Support](Support)).
+First launch shows the login/register screen. Register with your email and you can use it right away (see [Login & Activation](Login-and-Activation) and [Contact & Support](Support)).
 
 > **In the Web UI, enter container paths**: media `/mnt/media`, STRM/NFO `/strm` (not host paths).
 

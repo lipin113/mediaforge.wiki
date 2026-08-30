@@ -8,9 +8,9 @@
 
 装好并启动后（见 [安装部署](Installation)），按下面几步就能跑起全自动流程。
 
-### 1. 登录 / 激活
+### 1. 注册 / 登录
 
-打开 `http://宿主机IP:7860`，用你的账号登录。授权在有效期内，后台服务才会启动挂载和自动流程。
+打开 `http://宿主机IP:7860`，用邮箱注册账号，注册完即可直接使用，后台服务随即启动挂载和自动流程。
 
 ### 2. 添加网盘账号
 
@@ -52,9 +52,9 @@
 
 After installing and starting (see [Installation](Installation)), a few steps get the full pipeline running.
 
-### 1. Log in / activate
+### 1. Register / log in
 
-Open `http://HOST_IP:7860` and log in. The background service starts mounts and automation only while your authorization is valid.
+Open `http://HOST_IP:7860` and register with your email — you can use it right away, and the background service starts mounts and automation immediately.
 
 ### 2. Add a cloud-drive account
 

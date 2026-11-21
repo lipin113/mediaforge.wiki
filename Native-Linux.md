@@ -142,6 +142,9 @@ export FSM_HTTP_LISTEN=:7860
 export FSM_PROXY_LISTEN=:17860
 export FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media
 export FSM_MOUNT_RUNTIME_PATH_PREFIX=/opt/mediaforge/media
+export FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+export FSM_STRM_CONTAINER_PATH=/opt/mediaforge/strm
+export FSM_LOCALFS_BROWSE_ROOT=/
 ./fsdockerd -config /opt/mediaforge/configs/config.json
 ```
 
@@ -164,6 +167,9 @@ FSM_HTTP_LISTEN=:7860
 FSM_PROXY_LISTEN=:17860
 FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media
 FSM_MOUNT_RUNTIME_PATH_PREFIX=/opt/mediaforge/media
+FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+FSM_STRM_CONTAINER_PATH=/opt/mediaforge/strm
+FSM_LOCALFS_BROWSE_ROOT=/
 EOF
 chmod 600 /opt/mediaforge/mediaforge.env
 ```
@@ -337,6 +343,9 @@ export FSM_HTTP_LISTEN=:7860
 export FSM_PROXY_LISTEN=:17860
 export FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media
 export FSM_MOUNT_RUNTIME_PATH_PREFIX=/opt/mediaforge/media
+export FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+export FSM_STRM_CONTAINER_PATH=/opt/mediaforge/strm
+export FSM_LOCALFS_BROWSE_ROOT=/
 ./fsdockerd -config /opt/mediaforge/configs/config.json
 ```
 
@@ -359,6 +368,9 @@ FSM_HTTP_LISTEN=:7860
 FSM_PROXY_LISTEN=:17860
 FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media
 FSM_MOUNT_RUNTIME_PATH_PREFIX=/opt/mediaforge/media
+FSM_STRM_HOST_PATH=/opt/mediaforge/strm
+FSM_STRM_CONTAINER_PATH=/opt/mediaforge/strm
+FSM_LOCALFS_BROWSE_ROOT=/
 EOF
 chmod 600 /opt/mediaforge/mediaforge.env
 ```

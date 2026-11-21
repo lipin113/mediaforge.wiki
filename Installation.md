@@ -72,11 +72,17 @@ docker run -d --name fsmount \
   -e FSM_PROXY_TOKEN=你的播放token \
   -e FSM_MOUNT_HOST_PATH_PREFIX=/你的宿主机媒体目录 \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -e FSM_STRM_HOST_PATH=/你的宿主机strm目录 \
+  -e FSM_STRM_CONTAINER_PATH=/strm \
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \
   -v /你的数据目录:/app/data \
   -v /你的宿主机媒体目录:/mnt/media:rshared \
   -v /你的宿主机strm目录:/strm \
+  -v /:/hostfs:ro \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
+
+> `-v /:/hostfs:ro` 把宿主机根目录只读挂进容器，供 Web 界面里"浏览"本地路径使用，不会改动你的文件，请原样保留。
 
 > ⚠️ 一行 `docker run` **不包含 compose 里的挂载传播预处理步骤**。如果你的宿主机目录默认不是 shared mount，挂载可能出现 `not a shared mount` 或删挂载后目录变空——这种情况请改用上面的 Compose 方式，或先在宿主机手动 `mount --make-rshared /你的媒体目录`。
 
@@ -172,11 +178,17 @@ docker run -d --name fsmount \
   -e FSM_PROXY_TOKEN=your-playback-token \
   -e FSM_MOUNT_HOST_PATH_PREFIX=/your/host/media/dir \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -e FSM_STRM_HOST_PATH=/your/host/strm/dir \
+  -e FSM_STRM_CONTAINER_PATH=/strm \
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \
   -v /your/data/dir:/app/data \
   -v /your/host/media/dir:/mnt/media:rshared \
   -v /your/host/strm/dir:/strm \
+  -v /:/hostfs:ro \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
+
+> `-v /:/hostfs:ro` mounts the host root read-only for the Web UI's local path "Browse". It never changes your files — keep it as is.
 
 > ⚠️ The one-line `docker run` **does not include the mount-propagation preprocessing** that compose does. If your host directory is not a shared mount by default, mounting may fail with `not a shared mount`, or a directory may go empty after remounting — in that case use the Compose method above, or first run `mount --make-rshared /your/media/dir` on the host.
 

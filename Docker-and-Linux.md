@@ -110,9 +110,13 @@ done
   -e FSM_PROXY_TOKEN=你的播放token \                    ← ★必须改:再换一串不一样的
   -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \  ← 媒体目录(你服务器上的),普通Linux不用改;NAS换
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \          ← 容器内路径,【绝对不要改】
+  -e FSM_STRM_HOST_PATH=/opt/mediaforge/strm \           ← strm目录(你服务器上的),和下面 strm 那行冒号左边一致
+  -e FSM_STRM_CONTAINER_PATH=/strm \                     ← 容器内路径,【绝对不要改】
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \                   ← 本地路径浏览用,【绝对不要改】
   -v /opt/mediaforge/data:/app/data \                   ← 数据缓存目录。冒号左可改,右/app/data别改
   -v /opt/mediaforge/media:/mnt/media:rshared \          ← 挂载目录。冒号左可改,右/mnt/media别改
   -v /opt/mediaforge/strm:/strm \                       ← strm文件目录。冒号左可改,右/strm别改
+  -v /:/hostfs:ro \                                     ← 宿主机根目录只读挂进容器(本地路径浏览用),【绝对不要改】
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest   ← 镜像地址,不要改
 ```
 
@@ -135,9 +139,13 @@ done
   -e FSM_PROXY_TOKEN=你的播放token \
   -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -e FSM_STRM_HOST_PATH=/opt/mediaforge/strm \
+  -e FSM_STRM_CONTAINER_PATH=/strm \
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \
   -v /opt/mediaforge/data:/app/data \
   -v /opt/mediaforge/media:/mnt/media:rshared \
   -v /opt/mediaforge/strm:/strm \
+  -v /:/hostfs:ro \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
@@ -151,13 +159,14 @@ done
 | `FSM_SESSION_SECRET=你的会话密钥` | ✅ **必须改** | 再编一串**不一样**的，如 `MySess_q7wE2rT5yu`（别照抄） |
 | `FSM_PROXY_TOKEN=你的播放token` | ✅ **必须改** | 再编一串**不一样**的，如 `MyTok_z3c8V1bnM6`（别照抄） |
 | 所有 `/opt/mediaforge` 路径 | ⭕ **普通 Linux 不用改** | 直接用，命令会自动建目录；NAS 才换（见下） |
-| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` | ❌ **不要改** | 容器内部路径 |
+| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media`、`FSM_STRM_CONTAINER_PATH=/strm`、`FSM_LOCALFS_BROWSE_ROOT=/hostfs` | ❌ **不要改** | 容器内部路径 |
 | 冒号右边：`/app/data`、`/mnt/media`、`/strm` | ❌ **不要改** | 容器内部路径 |
+| `-v /:/hostfs:ro` | ❌ **不要改** | 把宿主机根目录只读挂进容器，供本地路径浏览使用；只读，不会改动你的文件 |
 | 最后一行镜像地址 `crpi-....../mediaforge:latest` | ❌ **不要改** | 官方镜像地址 |
 
 > **关于三个密钥**：示例值（`MyKey_...` 那些）**只是样子，千万别照抄**，否则和别人用同一个密钥不安全。自己编三串各不相同、越长越乱越好；**第一次设好就别再改**（改了已保存的网盘账号会解不开）；用记事本记下来。
 
-> **关于路径**：`docker run` 里形如 `-v /opt/mediaforge/data:/app/data`，**冒号 `:` 左边**是你服务器上的路径（可改），**右边**是容器内路径（别动）。命令里 `/opt/mediaforge` 一共出现 **7 处**，要换就**全部一起换成同一个新路径**，漏一处就会失败。
+> **关于路径**：`docker run` 里形如 `-v /opt/mediaforge/data:/app/data`，**冒号 `:` 左边**是你服务器上的路径（可改），**右边**是容器内路径（别动）。命令里所有 `/opt/mediaforge` 要换就**全部一起换成同一个新路径**（包括 `FSM_STRM_HOST_PATH` 那一行），漏一处就会失败。`-v /:/hostfs:ro` 里的 `/` 是宿主机根目录，不是 `/opt/mediaforge`，不要换。
 
 **NAS 用户把所有 `/opt/mediaforge` 换成：**
 
@@ -165,6 +174,7 @@ done
 |---|---|
 | 普通 Linux 服务器 / 电脑 | **不用换**，`/opt/mediaforge` |
 | 群晖 Synology | `/volume1/docker/mediaforge` |
+| 飞牛 fnOS | `/vol1/1000/docker/mediaforge` |
 | 威联通 QNAP | `/share/Container/mediaforge` |
 >
 > **权限**：`mount` 需要 root，所以命令用了 `sudo`（群晖/NAS 管理员账号默认可用）。如果你已经是 root，可把 `sudo` 去掉。
@@ -252,6 +262,9 @@ services:
       FSM_MOUNT_CACHE_DIR: /app/data/cache
       FSM_MOUNT_HOST_PATH_PREFIX: ${FSM_MEDIA_HOST_PATH:?}
       FSM_MOUNT_RUNTIME_PATH_PREFIX: /mnt/media
+      FSM_STRM_HOST_PATH: ${FSM_STRM_HOST_PATH:?}
+      FSM_STRM_CONTAINER_PATH: /strm
+      FSM_LOCALFS_BROWSE_ROOT: /hostfs
       FSM_DOCKER_HAIRPIN_FIX_ENABLED: "true"
     volumes:
       - ${FSM_DATA_HOST_PATH:-./data}:/app/data
@@ -263,6 +276,11 @@ services:
       - type: bind
         source: ${FSM_STRM_HOST_PATH:?}
         target: /strm
+      # 宿主机根目录只读挂进容器，供本地路径浏览使用
+      - type: bind
+        source: /
+        target: /hostfs
+        read_only: true
 ```
 
 然后启动：
@@ -421,9 +439,13 @@ done
   -e FSM_PROXY_TOKEN=your-playback-token \               ← ★CHANGE: another different one
   -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \  ← host media dir; plain Linux keep, NAS replace
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \          ← in-container path, DO NOT change
+  -e FSM_STRM_HOST_PATH=/opt/mediaforge/strm \           ← host strm dir; same as the left side of the strm line below
+  -e FSM_STRM_CONTAINER_PATH=/strm \                     ← in-container path, DO NOT change
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \                   ← for the local path browser, DO NOT change
   -v /opt/mediaforge/data:/app/data \                    ← data/cache dir. left changeable, right /app/data keep
   -v /opt/mediaforge/media:/mnt/media:rshared \          ← mount dir. left changeable, right /mnt/media keep
   -v /opt/mediaforge/strm:/strm \                        ← strm files dir. left changeable, right /strm keep
+  -v /:/hostfs:ro \                                      ← host root, read-only, for the local path browser. DO NOT change
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest   ← image, DO NOT change
 ```
 
@@ -446,9 +468,13 @@ done
   -e FSM_PROXY_TOKEN=your-playback-token \
   -e FSM_MOUNT_HOST_PATH_PREFIX=/opt/mediaforge/media \
   -e FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media \
+  -e FSM_STRM_HOST_PATH=/opt/mediaforge/strm \
+  -e FSM_STRM_CONTAINER_PATH=/strm \
+  -e FSM_LOCALFS_BROWSE_ROOT=/hostfs \
   -v /opt/mediaforge/data:/app/data \
   -v /opt/mediaforge/media:/mnt/media:rshared \
   -v /opt/mediaforge/strm:/strm \
+  -v /:/hostfs:ro \
   crpi-d1fqcfhokj0htk9o.cn-shenzhen.personal.cr.aliyuncs.com/mediafore/mediaforge:latest
 ```
 
@@ -462,13 +488,14 @@ Then open `http://HOST_IP:7860`.
 | `FSM_SESSION_SECRET=your-session-secret` | ✅ **Must change** | A **different** one, e.g. `MySess_q7wE2rT5yu` |
 | `FSM_PROXY_TOKEN=your-playback-token` | ✅ **Must change** | Another **different** one, e.g. `MyTok_z3c8V1bnM6` |
 | All `/opt/mediaforge` paths | ⭕ **Keep on plain Linux** | Auto-created; NAS users replace (see below) |
-| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media` | ❌ **Don't change** | In-container path |
+| `FSM_MOUNT_RUNTIME_PATH_PREFIX=/mnt/media`, `FSM_STRM_CONTAINER_PATH=/strm`, `FSM_LOCALFS_BROWSE_ROOT=/hostfs` | ❌ **Don't change** | In-container paths |
 | Right of colon: `/app/data`, `/mnt/media`, `/strm` | ❌ **Don't change** | In-container paths |
+| `-v /:/hostfs:ro` | ❌ **Don't change** | Host root mounted read-only for the local path browser; it never changes your files |
 | Last line image `crpi-....../mediaforge:latest` | ❌ **Don't change** | Official image address |
 
 > **Secrets**: the `MyKey_...` examples are **just samples — never copy them verbatim** (sharing a key with others is insecure). Invent three different, long, random strings; **never change them after the first run** (saved credentials would fail to decrypt); save them offline.
 
-> **Paths**: in `-v /opt/mediaforge/data:/app/data`, **left of `:`** is your host path (changeable), **right** is in-container (leave it). `/opt/mediaforge` appears **7 times** — if you change it, change **all 7** to the same path.
+> **Paths**: in `-v /opt/mediaforge/data:/app/data`, **left of `:`** is your host path (changeable), **right** is in-container (leave it). If you change `/opt/mediaforge`, change **every** occurrence to the same path (including the `FSM_STRM_HOST_PATH` line). The `/` in `-v /:/hostfs:ro` is the host root, not `/opt/mediaforge` — leave it.
 
 **NAS users replace every `/opt/mediaforge` with:**
 
@@ -476,6 +503,7 @@ Then open `http://HOST_IP:7860`.
 |---|---|
 | Plain Linux server / PC | keep `/opt/mediaforge` (no change) |
 | Synology | `/volume1/docker/mediaforge` |
+| fnOS (Feiniu) | `/vol1/1000/docker/mediaforge` |
 | QNAP | `/share/Container/mediaforge` |
 
 > **Permissions**: `mount` needs root, hence `sudo`. If you're already root, drop it.
